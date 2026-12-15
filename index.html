@@ -59,30 +59,30 @@
     }
 
     .app {
-      max-width: 1040px;
+      max-width: 1420px;
       margin: 0 auto;
-      padding: 12px 12px 24px;
+      padding: 10px 10px 24px;
     }
 
-    /* Header */
+    /* Header (inside side panel) */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 10px;
     }
 
     .title-wrap {
       display: flex;
       align-items: baseline;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(1.35rem, 3.5vw, 1.8rem);
+      font-size: clamp(1.3rem, 3vw, 1.6rem);
       font-weight: 800;
       letter-spacing: 0.04em;
       color: var(--ink-main);
@@ -124,17 +124,17 @@
     /* Main layout */
     .layout {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
       align-items: start;
     }
 
     @media (min-width: 880px) {
       .app {
-        padding: 18px 20px 28px;
+        padding: 16px 20px 24px;
       }
       .layout {
-        grid-template-columns: minmax(420px, 520px) 1fr;
+        grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px);
         gap: 20px;
       }
     }
@@ -143,8 +143,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
       width: 100%;
+      min-width: 0;
     }
 
     .side-column {
@@ -152,6 +152,7 @@
       flex-direction: column;
       gap: 12px;
       width: 100%;
+      min-width: 0;
     }
 
     /* Cards */
@@ -167,10 +168,15 @@
     /* Scoreboard */
     .scoreboard {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       width: 100%;
-      max-width: 520px;
+    }
+
+    @media (min-width: 440px) and (max-width: 879px) {
+      .scoreboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .score-card {
@@ -182,17 +188,46 @@
       flex-direction: column;
       gap: 4px;
       box-shadow: 0 2px 8px rgba(80, 55, 25, 0.06);
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .score-card.active-turn {
       border-color: var(--accent-green);
-      background: #f5fcf8;
+      background: #effbf4;
+      box-shadow: 0 0 0 2px rgba(44, 143, 102, 0.18), 0 4px 10px rgba(44, 143, 102, 0.12);
     }
 
     .score-card.cpu.active-turn {
       border-color: var(--cpu-ink);
-      background: #fff8f7;
+      background: #fff0ec;
+      box-shadow: 0 0 0 3px rgba(201, 59, 50, 0.25), 0 4px 14px rgba(201, 59, 50, 0.18);
+    }
+
+    .cpu-live-dot {
+      display: none;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cpu-ink);
+      flex-shrink: 0;
+      animation: cpuPulse 1s ease-in-out infinite;
+    }
+
+    .score-card.cpu.active-turn .cpu-live-dot {
+      display: inline-block;
+    }
+
+    @keyframes cpuPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(201, 59, 50, 0.45);
+      }
+      50% {
+        transform: scale(1.2);
+        opacity: 0.75;
+        box-shadow: 0 0 0 5px rgba(201, 59, 50, 0);
+      }
     }
 
     .score-top {
@@ -268,21 +303,21 @@
     /* Status Banner */
     .status-banner {
       width: 100%;
-      max-width: 520px;
-      padding: 9px 12px;
+      padding: 10px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-card);
       border: 1.5px solid var(--border-soft);
       font-size: 0.92rem;
       font-weight: 700;
       text-align: center;
-      min-height: 42px;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
       box-shadow: 0 2px 8px rgba(80, 55, 25, 0.05);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .status-banner.turn-player {
@@ -292,9 +327,10 @@
     }
 
     .status-banner.turn-cpu {
-      background: var(--accent-amber-soft);
-      border-color: #ebc98b;
-      color: #7d4a09;
+      background: linear-gradient(135deg, #ffefd6 0%, #ffe0b5 100%);
+      border: 2px solid #d97706;
+      color: #6b2f06;
+      box-shadow: 0 3px 12px rgba(217, 119, 6, 0.22);
     }
 
     .status-banner.alert-danger {
@@ -307,6 +343,60 @@
       background: #e3f7ec;
       border-color: #6bc499;
       color: #135a3b;
+    }
+
+    .turn-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    .turn-badge.player {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .turn-badge.cpu {
+      background: var(--cpu-ink);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(198, 54, 44, 0.28);
+    }
+
+    .thinking-dots {
+      display: inline-flex;
+      align-items: baseline;
+      margin-left: 1px;
+    }
+
+    .thinking-dots span {
+      display: inline-block;
+      font-weight: 900;
+      animation: dotBlink 1.2s infinite ease-in-out;
+    }
+
+    .thinking-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .thinking-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dotBlink {
+      0%, 80%, 100% {
+        opacity: 0.2;
+        transform: translateY(0);
+      }
+      40% {
+        opacity: 1;
+        transform: translateY(-2px);
+      }
     }
 
     .capture-toast {
@@ -322,9 +412,10 @@
     /* Board */
     .board-shell {
       position: relative;
-      width: min(94vw, 500px);
+      width: min(100%, calc(100vh - 24px));
+      width: min(100%, calc(100dvh - 24px));
       aspect-ratio: 1 / 1;
-      padding: clamp(6px, 1.8vw, 12px);
+      padding: clamp(6px, 1.4vw, 14px);
       background: linear-gradient(145deg, #d7ae6e, #bc8d4e);
       border-radius: 14px;
       border: 2px solid var(--wood-frame-dark);
@@ -333,12 +424,21 @@
         inset 0 1px 2px rgba(255, 255, 255, 0.45);
       user-select: none;
       touch-action: manipulation;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .board-shell.cpu-turn {
+      border-color: #b84b36;
+      box-shadow:
+        0 8px 22px rgba(180, 75, 54, 0.24),
+        0 0 0 3px rgba(217, 130, 24, 0.3),
+        inset 0 1px 2px rgba(255, 255, 255, 0.45);
     }
 
     @media (min-width: 880px) {
       .board-shell {
-        width: 100%;
-        max-width: 520px;
+        width: min(100%, calc(100vh - 40px));
+        width: min(100%, calc(100dvh - 40px));
       }
     }
 
@@ -352,6 +452,34 @@
       border: 2px solid var(--grid-line);
       border-radius: 4px;
       overflow: hidden;
+    }
+
+    .board-grid.locked .cell {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .board-grid.locked.cpu-waiting {
+      cursor: wait;
+    }
+
+    .anim-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .anim-piece-slot {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .anim-piece-slot.sliding .piece-wrap {
+      transform: scale(1.06);
+      filter: drop-shadow(0 6px 8px rgba(50, 30, 10, 0.35));
     }
 
     .cell {
@@ -378,10 +506,12 @@
 
     .cell.last-from {
       background: var(--last-from);
+      box-shadow: inset 0 0 0 2px rgba(217, 130, 24, 0.28);
     }
 
     .cell.last-to {
       background: var(--last-to);
+      box-shadow: inset 0 0 0 2px rgba(217, 130, 24, 0.62);
     }
 
     .cell.selected {
@@ -418,12 +548,226 @@
       border: 2px solid var(--accent-amber);
       background: rgba(255, 210, 90, 0.35);
       pointer-events: none;
-      animation: popFade 0.65s ease-out forwards;
+      animation: popFade 0.25s ease-out forwards;
+    }
+
+    .cell.captured-flash.sad::after {
+      border-color: #60a5fa;
+      background: rgba(147, 197, 253, 0.3);
     }
 
     @keyframes popFade {
       0% { opacity: 1; transform: scale(1); }
       100% { opacity: 0; transform: scale(0.85); }
+    }
+
+    /* Capture Effects (#animLayer) */
+    .fx-burst-group {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fx-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.72), inset 0 0 8px rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: fxRingExpand 620ms ease-out forwards;
+    }
+
+    .fx-ring.secondary {
+      border-color: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.65);
+      animation-delay: 80ms;
+      animation-duration: 700ms;
+    }
+
+    @keyframes fxRingExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(var(--ring-scale, 2));
+        opacity: 0;
+      }
+    }
+
+    .fx-particle {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: fxParticleFly var(--dur, 820ms) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0ms) forwards;
+    }
+
+    .fx-star {
+      clip-path: polygon(50% 0%, 63% 35%, 100% 38%, 71% 61%, 80% 98%, 50% 76%, 20% 98%, 29% 61%, 0% 38%, 37% 35%);
+    }
+
+    .fx-confetti {
+      border-radius: 2px;
+    }
+
+    @keyframes fxParticleFly {
+      0% {
+        transform: translate3d(-50%, -50%, 0) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      22% {
+        transform: translate3d(calc(-50% + var(--tx) * 0.55), calc(-50% + var(--ty) * 0.55), 0) scale(1.18) rotate(calc(var(--rot) * 0.45));
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty) + 18px), 0) scale(0.5) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .fx-dim-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 55, 92, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      animation: fxDimVeil 960ms ease-in-out forwards;
+    }
+
+    @keyframes fxDimVeil {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      72% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    .fx-sad-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(59, 130, 246, 0.68);
+      background: rgba(147, 197, 253, 0.14);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: fxSadRipple 620ms ease-out forwards;
+    }
+
+    @keyframes fxSadRipple {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    .fx-drop {
+      position: absolute;
+      border-radius: 0 50% 50% 50%;
+      background: linear-gradient(180deg, #bfdbfe 0%, #3b82f6 100%);
+      box-shadow: 0 1px 3px rgba(30, 64, 175, 0.25);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: fxDropFall var(--dur, 840ms) ease-in var(--delay, 0ms) forwards;
+    }
+
+    @keyframes fxDropFall {
+      0% {
+        transform: translate3d(-50%, -50%, 0) rotate(45deg) scale(0.5);
+        opacity: 0;
+      }
+      20% {
+        transform: translate3d(calc(-50% + var(--tx) * 0.25), calc(-50% + var(--ty) * 0.15), 0) rotate(45deg) scale(1);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--tx)), calc(-50% + var(--ty)), 0) rotate(45deg) scale(0.7);
+        opacity: 0;
+      }
+    }
+
+    .fx-banner {
+      position: absolute;
+      white-space: nowrap;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .fx-banner.win-pop {
+      background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+      color: #b45309;
+      border: 2.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: clamp(0.95rem, 3.6vw, 1.22rem);
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.34), 0 0 0 2px rgba(255, 255, 255, 0.88);
+      animation: fxWinPop 960ms ease-out forwards;
+    }
+
+    .fx-banner.win-pop.multi {
+      background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 50%, #fde68a 100%);
+      color: #c2410c;
+      border-color: #ea580c;
+      font-size: clamp(1.05rem, 4vw, 1.35rem);
+      padding: 5px 16px;
+    }
+
+    @keyframes fxWinPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.45);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -60%) scale(1.14);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(-50%, -66%) scale(0.98);
+      }
+      78% {
+        opacity: 1;
+        transform: translate(-50%, -76%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -94%) scale(0.92);
+      }
+    }
+
+    .fx-banner.sad-pop {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      color: #1e40af;
+      border: 2px solid #60a5fa;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: clamp(0.9rem, 3.3vw, 1.12rem);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22), 0 0 0 2px rgba(255, 255, 255, 0.88);
+      animation: fxSadPop 960ms ease-out forwards;
+    }
+
+    @keyframes fxSadPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -65%) scale(0.75) rotate(0deg);
+      }
+      22% {
+        opacity: 1;
+        transform: translate(-50%, -52%) scale(1.02) rotate(-2deg);
+      }
+      75% {
+        opacity: 1;
+        transform: translate(-50%, -36%) scale(0.98) rotate(-3deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -18%) scale(0.92) rotate(-4deg);
+      }
     }
 
     /* Piece */
@@ -450,13 +794,13 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: clamp(0.95rem, 3.8vw, 1.45rem);
+      font-size: clamp(0.95rem, min(4.2vw, 4.2vh), 2.5rem);
       line-height: 1;
     }
 
     @media (min-width: 880px) {
       .piece {
-        font-size: 1.45rem;
+        font-size: clamp(1.35rem, min(2.9vw, 4.2vh), 2.6rem);
       }
     }
 
@@ -566,7 +910,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
     }
 
     .level-desc {
@@ -577,7 +922,7 @@
 
     .level-buttons {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -626,54 +971,39 @@
     .rules-list li strong {
       color: #8c4d08;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thinking-dots span,
+      .cpu-live-dot,
+      .cell.captured-flash::after,
+      .fx-ring,
+      .fx-particle,
+      .fx-dim-veil,
+      .fx-sad-ripple,
+      .fx-drop,
+      .fx-banner {
+        animation: none;
+      }
+      .fx-burst-group {
+        display: none;
+      }
+      .score-card,
+      .status-banner,
+      .board-shell,
+      .piece-wrap,
+      .pip {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <div class="title-wrap">
-        <h1>はさみ将棋</h1>
-        <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
-      </div>
-      <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
-    </header>
-
     <main class="layout">
       <section class="board-column" aria-label="将棋ばん">
-        <div class="scoreboard">
-          <div class="score-card player" id="playerCard">
-            <div class="score-top">
-              <div class="player-label">
-                <span class="mini-koma" aria-hidden="true">歩</span>
-                <span>あなた</span>
-              </div>
-              <div class="score-num"><strong id="playerCaptured">0</strong> / 5枚</div>
-            </div>
-            <div class="pips" id="playerPips" aria-hidden="true">
-              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
-            </div>
-          </div>
-
-          <div class="score-card cpu" id="cpuCard">
-            <div class="score-top">
-              <div class="player-label">
-                <span class="mini-koma cpu" aria-hidden="true">と</span>
-                <span>CPU</span>
-              </div>
-              <div class="score-num"><strong id="cpuCaptured">0</strong> / 5枚</div>
-            </div>
-            <div class="pips" id="cpuPips" aria-hidden="true">
-              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="status-banner turn-player" id="statusBanner" role="status" aria-live="polite">
-          あなたの ばんです。動かす「歩」を えらんでね。
-        </div>
-
-        <div class="board-shell">
+        <div class="board-shell" id="boardShell">
           <div class="board-grid" id="boardGrid" role="grid" aria-label="9かける9のはさみ将棋の盤"></div>
+          <div class="anim-layer" id="animLayer" aria-hidden="true"></div>
 
           <div class="overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
             <div class="overlay-card">
@@ -707,11 +1037,52 @@
           <h2 class="section-title">あそびかた（ルール）</h2>
           <ul class="rules-list">
             <li><strong>動かし方：</strong> 自分のこま（歩）を タテ・ヨコに 何マスでも まっすぐ 動かせます（とびこえ・ななめは ダメ）。</li>
-            <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（タテ・ヨコ 同時もOK。自分から あいだに入っても 取られません）。</li>
+            <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（動かすのは タテ・ヨコだけですが、<strong>取るのは タテ・ヨコ・ななめ</strong> どれでもOK！ 複数方向 同時もOK。自分から あいだに入っても 取られません）。</li>
             <li><strong>とり方② すみ・はしの囲み取り：</strong> ばんの はしや すみに ついている 相手のこまを、自分のこまと かべで かこんで 動けなくすると 取れます（すみは 両どなりを ふさげば 取れます）。</li>
             <li><strong>勝ちのルール：</strong> 先に <strong>5まい</strong> 取ったら 勝ち！ また、<strong>3まい差</strong>を つけたあと、相手が つぎの1手で 2まい差以内に もどせなければ 勝ちです。</li>
           </ul>
         </section>
+
+        <header class="header card">
+          <div class="title-wrap">
+            <h1>はさみ将棋</h1>
+            <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
+          </div>
+          <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
+        </header>
+
+        <div class="scoreboard">
+          <div class="score-card player" id="playerCard">
+            <div class="score-top">
+              <div class="player-label">
+                <span class="mini-koma" aria-hidden="true">歩</span>
+                <span>あなた</span>
+              </div>
+              <div class="score-num"><strong id="playerCaptured">0</strong> / 5枚</div>
+            </div>
+            <div class="pips" id="playerPips" aria-hidden="true">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+
+          <div class="score-card cpu" id="cpuCard">
+            <div class="score-top">
+              <div class="player-label">
+                <span class="mini-koma cpu" aria-hidden="true">と</span>
+                <span>CPU</span>
+                <span class="cpu-live-dot" aria-hidden="true"></span>
+              </div>
+              <div class="score-num"><strong id="cpuCaptured">0</strong> / 5枚</div>
+            </div>
+            <div class="pips" id="cpuPips" aria-hidden="true">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner turn-player" id="statusBanner" role="status" aria-live="polite">
+          あなたの ばんです。動かす「歩」を えらんでね。
+        </div>
       </aside>
     </main>
   </div>
@@ -733,6 +1104,19 @@
         [0, 1]
       ];
 
+      // 8-direction sandwich capture list (orthogonal + diagonal).
+      // Movement and corner/edge surround capture intentionally continue using 4-way DIRS.
+      const CAPTURE_DIRS = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+        [-1, -1],
+        [-1, 1],
+        [1, -1],
+        [1, 1]
+      ];
+
       const LEVEL_INFO = {
         1: { name: "やさしい", desc: "ランダムが多めです" },
         2: { name: "すこしつよい", desc: "取れるこまを ねらいます" },
@@ -742,6 +1126,10 @@
       };
 
       const WIN_SCORE = 1000000;
+      const SLIDE_DURATION_MS = 400;
+      const CAPTURE_DURATION_MS = 240;
+      const FX_DURATION_MS = 1000;
+      const OVERLAY_DELAY_AFTER_CAPTURE_MS = 700;
 
       // Game State
       let board = new Int8Array(CELLS);
@@ -751,16 +1139,26 @@
       let validMovesSet = new Set();
       let lastMove = null; // { from, to }
       let lastCaptureCells = new Set();
+      let lastCaptureSide = 0;
       let lastEventText = "";
       let gameOver = false;
       let winner = 0;
       let winReason = "";
       let aiLevel = 3;
       let cpuTimerId = null;
-      let searchToken = 0;
+      let animTimerId = null;
+      let animRafId = null;
+      let overlayTimerId = null;
+      let gameToken = 0;
+      let fxToken = 0;
+      const fxTimers = new Set();
+      let isAnimating = false;
+      let activeAnim = null;
 
       // DOM elements
+      const boardShell = document.getElementById("boardShell");
       const boardGrid = document.getElementById("boardGrid");
+      const animLayer = document.getElementById("animLayer");
       const playerCard = document.getElementById("playerCard");
       const cpuCard = document.getElementById("cpuCard");
       const playerCapturedEl = document.getElementById("playerCaptured");
@@ -811,12 +1209,56 @@
         return side === PLAYER ? CPU : PLAYER;
       }
 
-      function initGame() {
-        searchToken++;
+      function clearCaptureFx() {
+        fxToken++;
+        fxTimers.forEach((id) => clearTimeout(id));
+        fxTimers.clear();
+        const groups = animLayer.querySelectorAll(".fx-burst-group");
+        for (let i = 0; i < groups.length; i++) {
+          groups[i].remove();
+        }
+      }
+
+      function removeAnimEl(el) {
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      }
+
+      function cancelAsyncActions() {
+        gameToken++;
+        clearCaptureFx();
         if (cpuTimerId !== null) {
           clearTimeout(cpuTimerId);
           cpuTimerId = null;
         }
+        if (animTimerId !== null) {
+          clearTimeout(animTimerId);
+          animTimerId = null;
+        }
+        if (animRafId !== null) {
+          cancelAnimationFrame(animRafId);
+          animRafId = null;
+        }
+        if (overlayTimerId !== null) {
+          clearTimeout(overlayTimerId);
+          overlayTimerId = null;
+        }
+        isAnimating = false;
+        activeAnim = null;
+        animLayer.textContent = "";
+      }
+
+      function isInputLocked() {
+        return gameOver || isAnimating || currentTurn !== PLAYER;
+      }
+
+      function prefersReducedMotion() {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      }
+
+      function initGame() {
+        cancelAsyncActions();
 
         board.fill(EMPTY);
         for (let c = 0; c < SIZE; c++) {
@@ -831,6 +1273,7 @@
         validMovesSet.clear();
         lastMove = null;
         lastCaptureCells.clear();
+        lastCaptureSide = 0;
         lastEventText = "";
         gameOver = false;
         winner = 0;
@@ -903,10 +1346,10 @@
         const c = idxToC(toIdx);
         let totalCaptured = 0;
 
-        // 1. Sandwich capture in all 4 directions
-        for (let d = 0; d < 4; d++) {
-          const dr = DIRS[d][0];
-          const dc = DIRS[d][1];
+        // 1. Sandwich capture in all 8 directions (orthogonal + diagonal)
+        for (let d = 0; d < CAPTURE_DIRS.length; d++) {
+          const dr = CAPTURE_DIRS[d][0];
+          const dc = CAPTURE_DIRS[d][1];
           let nr = r + dr;
           let nc = c + dc;
           let count = 0;
@@ -1031,7 +1474,7 @@
 
       // Player interaction
       function onCellClick(idx) {
-        if (gameOver || currentTurn !== PLAYER) return;
+        if (isInputLocked()) return;
 
         const val = board[idx];
 
@@ -1058,23 +1501,245 @@
         }
       }
 
-      function performMove(fromIdx, toIdx, side) {
-        const capturedList = [];
-        const took = applyMoveInPlace(board, fromIdx, toIdx, side, capturedList);
-        captured[side] += took;
+      function measureCellContentBox(idx) {
+        const layerRect = animLayer.getBoundingClientRect();
+        const cell = cellEls[idx];
+        const cellRect = cell.getBoundingClientRect();
+        const cs = getComputedStyle(cell);
+        const padL = parseFloat(cs.paddingLeft) || 0;
+        const padR = parseFloat(cs.paddingRight) || 0;
+        const padT = parseFloat(cs.paddingTop) || 0;
+        const padB = parseFloat(cs.paddingBottom) || 0;
+        return {
+          x: cellRect.left - layerRect.left + cell.clientLeft + padL,
+          y: cellRect.top - layerRect.top + cell.clientTop + padT,
+          w: Math.max(0, cell.clientWidth - padL - padR),
+          h: Math.max(0, cell.clientHeight - padT - padB)
+        };
+      }
 
-        lastMove = { from: fromIdx, to: toIdx };
-        lastCaptureCells = new Set(capturedList);
-        selectedIdx = -1;
-        validMovesSet.clear();
+      function createPieceSlotEl(side, box, extraClass) {
+        const slot = document.createElement("div");
+        slot.className = extraClass ? `anim-piece-slot ${extraClass}` : "anim-piece-slot";
+        slot.style.left = `${box.x}px`;
+        slot.style.top = `${box.y}px`;
+        slot.style.width = `${box.w}px`;
+        slot.style.height = `${box.h}px`;
 
-        if (took > 0) {
-          lastEventText = side === PLAYER
-            ? `「と」を ${took}まい とったよ！`
-            : `CPUが ${took}まい とったよ`;
-        } else {
-          lastEventText = "";
+        const wrap = document.createElement("div");
+        wrap.className = "piece-wrap";
+        const piece = document.createElement("div");
+        piece.className = side === PLAYER ? "piece player" : "piece cpu";
+        piece.textContent = side === PLAYER ? "歩" : "と";
+        wrap.appendChild(piece);
+        slot.appendChild(wrap);
+        return slot;
+      }
+
+      function repositionActiveAnim() {
+        if (!activeAnim) return;
+        if (activeAnim.phase === "slide" && activeAnim.movingEl) {
+          const fromBox = measureCellContentBox(activeAnim.fromIdx);
+          const toBox = measureCellContentBox(activeAnim.toIdx);
+          const dx = toBox.x - fromBox.x;
+          const dy = toBox.y - fromBox.y;
+          const el = activeAnim.movingEl;
+          el.style.left = `${fromBox.x}px`;
+          el.style.top = `${fromBox.y}px`;
+          el.style.width = `${fromBox.w}px`;
+          el.style.height = `${fromBox.h}px`;
+          if (el.style.transition) {
+            el.style.transform = `translate3d(${dx}px, ${dy}px, 0px)`;
+          }
+        } else if (activeAnim.phase === "capture" && activeAnim.capturedItems.length > 0) {
+          for (let i = 0; i < activeAnim.capturedItems.length; i++) {
+            const item = activeAnim.capturedItems[i];
+            const box = measureCellContentBox(item.idx);
+            item.el.style.left = `${box.x}px`;
+            item.el.style.top = `${box.y}px`;
+            item.el.style.width = `${box.w}px`;
+            item.el.style.height = `${box.h}px`;
+          }
         }
+      }
+
+      function spawnCaptureEffects(side, capturedBoxes, took) {
+        if (capturedBoxes.length === 0 || prefersReducedMotion()) return;
+
+        const currentFxToken = fxToken;
+        const group = document.createElement("div");
+        group.className = "fx-burst-group";
+
+        const layerW = animLayer.clientWidth || 400;
+        const layerH = animLayer.clientHeight || 400;
+
+        let sumX = 0;
+        let sumY = 0;
+        let sumW = 0;
+
+        if (side === PLAYER) {
+          const colors = ["#fbbf24", "#f97316", "#34d399", "#38bdf8", "#fb7185", "#fde047"];
+          const perCellParticles = took >= 3 ? 14 : took === 2 ? 12 : 10;
+
+          for (let i = 0; i < capturedBoxes.length; i++) {
+            const box = capturedBoxes[i];
+            const cx = box.x + box.w / 2;
+            const cy = box.y + box.h / 2;
+            sumX += cx;
+            sumY += cy;
+            sumW += box.w;
+
+            const ring = document.createElement("div");
+            ring.className = "fx-ring";
+            const ringSize = Math.max(24, box.w * 0.9);
+            ring.style.left = `${cx}px`;
+            ring.style.top = `${cy}px`;
+            ring.style.width = `${ringSize}px`;
+            ring.style.height = `${ringSize}px`;
+            ring.style.setProperty("--ring-scale", took >= 2 ? "2.3" : "1.95");
+            group.appendChild(ring);
+
+            if (took >= 2 || i === 0) {
+              const ring2 = document.createElement("div");
+              ring2.className = "fx-ring secondary";
+              ring2.style.left = `${cx}px`;
+              ring2.style.top = `${cy}px`;
+              ring2.style.width = `${ringSize}px`;
+              ring2.style.height = `${ringSize}px`;
+              ring2.style.setProperty("--ring-scale", took >= 2 ? "2.6" : "2.25");
+              group.appendChild(ring2);
+            }
+
+            for (let p = 0; p < perCellParticles; p++) {
+              const angle = (Math.PI * 2 * p) / perCellParticles + (Math.random() - 0.5) * 0.45;
+              const dist = box.w * (0.85 + Math.random() * (took >= 2 ? 1.35 : 0.95));
+              const tx = Math.cos(angle) * dist;
+              const ty = Math.sin(angle) * dist - box.h * 0.12;
+
+              const part = document.createElement("div");
+              const isStar = p % 2 === 0;
+              part.className = isStar ? "fx-particle fx-star" : "fx-particle fx-confetti";
+              const size = isStar ? (9 + Math.random() * 6) : (6 + Math.random() * 4);
+              part.style.width = `${size}px`;
+              part.style.height = isStar ? `${size}px` : `${size * 1.4}px`;
+              part.style.left = `${cx}px`;
+              part.style.top = `${cy}px`;
+              part.style.background = colors[(p + i) % colors.length];
+              part.style.setProperty("--tx", `${tx.toFixed(1)}px`);
+              part.style.setProperty("--ty", `${ty.toFixed(1)}px`);
+              part.style.setProperty("--rot", `${((Math.random() - 0.5) * 320).toFixed(0)}deg`);
+              part.style.setProperty("--dur", `${(720 + Math.random() * 230).toFixed(0)}ms`);
+              part.style.setProperty("--delay", `${(Math.random() * 60).toFixed(0)}ms`);
+              group.appendChild(part);
+            }
+          }
+
+          const avgX = sumX / capturedBoxes.length;
+          const avgY = sumY / capturedBoxes.length;
+          const avgW = sumW / capturedBoxes.length;
+
+          const banner = document.createElement("div");
+          banner.className = took >= 2 ? "fx-banner win-pop multi" : "fx-banner win-pop";
+          banner.textContent = took >= 3 ? `${took}まい すごい！！` : took === 2 ? "2まい とった！" : "とった！";
+          const marginX = Math.min(82, layerW * 0.24);
+          const bx = Math.max(marginX, Math.min(layerW - marginX, avgX));
+          const by = Math.max(40, Math.min(layerH - 36, avgY - avgW * 0.35));
+          banner.style.left = `${bx}px`;
+          banner.style.top = `${by}px`;
+          group.appendChild(banner);
+        } else {
+          const veil = document.createElement("div");
+          veil.className = "fx-dim-veil";
+          group.appendChild(veil);
+
+          const dropsPerCell = took >= 3 ? 10 : took === 2 ? 9 : 7;
+
+          for (let i = 0; i < capturedBoxes.length; i++) {
+            const box = capturedBoxes[i];
+            const cx = box.x + box.w / 2;
+            const cy = box.y + box.h / 2;
+            sumX += cx;
+            sumY += cy;
+            sumW += box.w;
+
+            const ripple = document.createElement("div");
+            ripple.className = "fx-sad-ripple";
+            const rippleSize = Math.max(22, box.w * 0.88);
+            ripple.style.left = `${cx}px`;
+            ripple.style.top = `${cy}px`;
+            ripple.style.width = `${rippleSize}px`;
+            ripple.style.height = `${rippleSize}px`;
+            group.appendChild(ripple);
+
+            for (let p = 0; p < dropsPerCell; p++) {
+              const drop = document.createElement("div");
+              drop.className = "fx-drop";
+              const size = 6 + Math.random() * 4;
+              const startX = cx + (Math.random() - 0.5) * box.w * 0.82;
+              const startY = cy - box.h * (0.1 + Math.random() * 0.28);
+              const tx = (Math.random() - 0.5) * 14;
+              const ty = box.h * (0.75 + Math.random() * 0.65);
+
+              drop.style.width = `${size}px`;
+              drop.style.height = `${size}px`;
+              drop.style.left = `${startX}px`;
+              drop.style.top = `${startY}px`;
+              drop.style.setProperty("--tx", `${tx.toFixed(1)}px`);
+              drop.style.setProperty("--ty", `${ty.toFixed(1)}px`);
+              drop.style.setProperty("--dur", `${(720 + Math.random() * 230).toFixed(0)}ms`);
+              drop.style.setProperty("--delay", `${(p * 32 + Math.random() * 50).toFixed(0)}ms`);
+              group.appendChild(drop);
+            }
+          }
+
+          const avgX = sumX / capturedBoxes.length;
+          const avgY = sumY / capturedBoxes.length;
+          const avgW = sumW / capturedBoxes.length;
+
+          const banner = document.createElement("div");
+          banner.className = "fx-banner sad-pop";
+          banner.textContent = took >= 2 ? `${took}まい とられた…` : "とられた…";
+          const marginX = Math.min(82, layerW * 0.24);
+          const bx = Math.max(marginX, Math.min(layerW - marginX, avgX));
+          const by = Math.max(36, Math.min(layerH - 42, avgY - avgW * 0.1));
+          banner.style.left = `${bx}px`;
+          banner.style.top = `${by}px`;
+          group.appendChild(banner);
+        }
+
+        animLayer.appendChild(group);
+
+        const timerId = setTimeout(() => {
+          fxTimers.delete(timerId);
+          if (currentFxToken !== fxToken) return;
+          removeAnimEl(group);
+        }, FX_DURATION_MS);
+        fxTimers.add(timerId);
+      }
+
+      function finishMove(side, token, took) {
+        if (token !== gameToken) return;
+
+        if (animRafId !== null) {
+          cancelAnimationFrame(animRafId);
+          animRafId = null;
+        }
+        if (animTimerId !== null) {
+          clearTimeout(animTimerId);
+          animTimerId = null;
+        }
+        if (activeAnim) {
+          removeAnimEl(activeAnim.movingEl);
+          if (activeAnim.capturedItems) {
+            for (let i = 0; i < activeAnim.capturedItems.length; i++) {
+              removeAnimEl(activeAnim.capturedItems[i].el);
+            }
+          }
+        }
+        isAnimating = false;
+        activeAnim = null;
+        lastCaptureCells.clear();
+        lastCaptureSide = 0;
 
         const result = checkEndAfterMove(board, captured[PLAYER], captured[CPU], side);
         if (result.ended) {
@@ -1082,7 +1747,15 @@
           winner = result.winner;
           winReason = result.reason;
           render();
-          showResultOverlay();
+          if (took > 0 && !prefersReducedMotion()) {
+            overlayTimerId = setTimeout(() => {
+              overlayTimerId = null;
+              if (token !== gameToken || !gameOver) return;
+              showResultOverlay();
+            }, OVERLAY_DELAY_AFTER_CAPTURE_MS);
+          } else {
+            showResultOverlay();
+          }
           return;
         }
 
@@ -1094,14 +1767,155 @@
         }
       }
 
+      function onSlideComplete(side, opp, capturedList, took, token) {
+        if (token !== gameToken) return;
+
+        captured[side] += took;
+        if (took > 0) {
+          lastEventText = side === PLAYER
+            ? `「と」を ${took}まい とったよ！`
+            : `CPUが ${took}まい とったよ`;
+        }
+
+        if (capturedList.length === 0) {
+          finishMove(side, token, 0);
+          return;
+        }
+
+        if (activeAnim) {
+          removeAnimEl(activeAnim.movingEl);
+        }
+        lastCaptureCells = new Set(capturedList);
+        lastCaptureSide = side;
+
+        const capturedItems = [];
+        const capturedBoxes = [];
+        for (let i = 0; i < capturedList.length; i++) {
+          const ci = capturedList[i];
+          const box = measureCellContentBox(ci);
+          const el = createPieceSlotEl(opp, box, "");
+          el.style.opacity = "1";
+          el.style.transform = "scale(1)";
+          animLayer.appendChild(el);
+          capturedItems.push({ idx: ci, el });
+          capturedBoxes.push(box);
+        }
+
+        activeAnim = {
+          phase: "capture",
+          fromIdx: activeAnim.fromIdx,
+          toIdx: activeAnim.toIdx,
+          side,
+          capturedList,
+          capturedSet: activeAnim.capturedSet,
+          took,
+          movingEl: null,
+          capturedItems
+        };
+
+        render();
+        spawnCaptureEffects(side, capturedBoxes, took);
+
+        void animLayer.offsetWidth;
+
+        animRafId = requestAnimationFrame(() => {
+          animRafId = null;
+          if (token !== gameToken || !activeAnim || activeAnim.phase !== "capture") return;
+          for (let i = 0; i < capturedItems.length; i++) {
+            const el = capturedItems[i].el;
+            if (side === PLAYER) {
+              el.style.transition = `opacity ${CAPTURE_DURATION_MS}ms ease-out, transform ${CAPTURE_DURATION_MS}ms cubic-bezier(0.34, 1.56, 0.64, 1)`;
+              el.style.opacity = "0";
+              el.style.transform = "scale(1.22) rotate(14deg)";
+            } else {
+              el.style.transition = `opacity ${CAPTURE_DURATION_MS}ms ease-in, transform ${CAPTURE_DURATION_MS}ms ease-in`;
+              el.style.opacity = "0";
+              el.style.transform = "translateY(8px) scale(0.55) rotate(-8deg)";
+            }
+          }
+        });
+
+        animTimerId = setTimeout(() => {
+          animTimerId = null;
+          if (token !== gameToken || !activeAnim || activeAnim.phase !== "capture") return;
+          finishMove(side, token, took);
+        }, CAPTURE_DURATION_MS + 30);
+      }
+
+      function performMove(fromIdx, toIdx, side) {
+        const token = ++gameToken;
+        const opp = otherSide(side);
+        const capturedList = [];
+        const took = applyMoveInPlace(board, fromIdx, toIdx, side, capturedList);
+
+        lastMove = { from: fromIdx, to: toIdx };
+        lastCaptureCells.clear();
+        lastCaptureSide = 0;
+        lastEventText = "";
+        selectedIdx = -1;
+        validMovesSet.clear();
+
+        if (prefersReducedMotion()) {
+          captured[side] += took;
+          if (took > 0) {
+            lastEventText = side === PLAYER
+              ? `「と」を ${took}まい とったよ！`
+              : `CPUが ${took}まい とったよ`;
+          }
+          finishMove(side, token, took);
+          return;
+        }
+
+        isAnimating = true;
+        activeAnim = {
+          phase: "slide",
+          fromIdx,
+          toIdx,
+          side,
+          capturedList,
+          capturedSet: new Set(capturedList),
+          took,
+          movingEl: null,
+          capturedItems: []
+        };
+
+        // Keep destination empty and captured pieces visible during the slide
+        render();
+
+        const fromBox = measureCellContentBox(fromIdx);
+        const toBox = measureCellContentBox(toIdx);
+        const dx = toBox.x - fromBox.x;
+        const dy = toBox.y - fromBox.y;
+
+        const movingEl = createPieceSlotEl(side, fromBox, "sliding");
+        movingEl.style.transform = "translate3d(0px, 0px, 0px)";
+        animLayer.appendChild(movingEl);
+        activeAnim.movingEl = movingEl;
+
+        void movingEl.offsetWidth;
+
+        animRafId = requestAnimationFrame(() => {
+          animRafId = null;
+          if (token !== gameToken || !activeAnim || activeAnim.phase !== "slide") return;
+          movingEl.style.transition = `transform ${SLIDE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+          movingEl.style.transform = `translate3d(${dx}px, ${dy}px, 0px)`;
+        });
+
+        animTimerId = setTimeout(() => {
+          animTimerId = null;
+          if (token !== gameToken || !activeAnim || activeAnim.phase !== "slide") return;
+          onSlideComplete(side, opp, capturedList, took, token);
+        }, SLIDE_DURATION_MS + 30);
+      }
+
       function scheduleCpuMove() {
-        const token = ++searchToken;
+        const token = ++gameToken;
         const delay = aiLevel <= 2 ? 280 : 240;
         cpuTimerId = setTimeout(() => {
           cpuTimerId = null;
-          if (token !== searchToken || gameOver || currentTurn !== CPU) return;
+          if (token !== gameToken || gameOver || currentTurn !== CPU || isAnimating) return;
           const move = chooseCpuMove(board, captured[PLAYER], captured[CPU], aiLevel);
-          if (move !== -1 && token === searchToken && !gameOver && currentTurn === CPU) {
+          if (move !== -1 && token === gameToken && !gameOver && currentTurn === CPU && !isAnimating) {
             performMove(unpackFrom(move), unpackTo(move), CPU);
           }
         }, delay);
@@ -1187,7 +2001,7 @@
             }
           }
 
-          // Check half-sandwich vulnerability (opponent on one side, empty on opposite side)
+          // Check half-sandwich vulnerability (orthogonal + diagonal: opponent on one side, empty on opposite side)
           let vuln = 0;
           if (r > 0 && r < 8) {
             const up = b[rcToIdx(r - 1, c)];
@@ -1201,6 +2015,18 @@
             const rt = b[rcToIdx(r, c + 1)];
             if ((lf === opp && rt === EMPTY) || (rt === opp && lf === EMPTY)) {
               vuln += 45;
+            }
+          }
+          if (r > 0 && r < 8 && c > 0 && c < 8) {
+            const ul = b[rcToIdx(r - 1, c - 1)];
+            const dr = b[rcToIdx(r + 1, c + 1)];
+            if ((ul === opp && dr === EMPTY) || (dr === opp && ul === EMPTY)) {
+              vuln += 40;
+            }
+            const ur = b[rcToIdx(r - 1, c + 1)];
+            const dl = b[rcToIdx(r + 1, c - 1)];
+            if ((ur === opp && dl === EMPTY) || (dl === opp && ur === EMPTY)) {
+              vuln += 40;
             }
           }
 
@@ -1241,10 +2067,10 @@
         const c = idxToC(to);
         let s = 0;
 
-        // Check quick sandwich potential on arrival square
-        for (let d = 0; d < 4; d++) {
-          const dr = DIRS[d][0];
-          const dc = DIRS[d][1];
+        // Check quick sandwich potential on arrival square (8 directions)
+        for (let d = 0; d < CAPTURE_DIRS.length; d++) {
+          const dr = CAPTURE_DIRS[d][0];
+          const dc = CAPTURE_DIRS[d][1];
           let nr = r + dr;
           let nc = c + dc;
           let count = 0;
@@ -1479,24 +2305,50 @@
         const diff = captured[PLAYER] - captured[CPU];
 
         if (currentTurn === CPU) {
+          statusBanner.classList.add("turn-cpu");
+
+          const badge = document.createElement("span");
+          badge.className = "turn-badge cpu";
+          badge.textContent = "CPUの ばん";
+          statusBanner.appendChild(badge);
+
+          const msg = document.createElement("span");
+          msg.append("CPUの ばんです。考え中");
+          const dots = document.createElement("span");
+          dots.className = "thinking-dots";
+          dots.setAttribute("aria-hidden", "true");
+          for (let i = 0; i < 3; i++) {
+            const dot = document.createElement("span");
+            dot.textContent = ".";
+            dots.appendChild(dot);
+          }
+          msg.appendChild(dots);
+          statusBanner.appendChild(msg);
+
           if (diff >= 3) {
-            statusBanner.classList.add("alert-win");
-            statusBanner.append(`チャンス！ ${diff}まい差！ CPUが つぎの1手で 2まい差以内に もどせなければ 勝ち！`);
-          } else {
-            statusBanner.classList.add("turn-cpu");
-            statusBanner.append("CPUが かんがえています…");
+            const chance = document.createElement("span");
+            chance.className = "capture-toast";
+            chance.textContent = `チャンス！ ${diff}まい差！ CPUが もどせなければ 勝ち！`;
+            statusBanner.appendChild(chance);
           }
         } else {
-          if (diff <= -3) {
+          if (diff <= -3 && !isAnimating) {
             statusBanner.classList.add("alert-danger");
             const need = Math.abs(diff) - 2;
             statusBanner.append(`ピンチ！ ${-diff}まい差！ つぎの1手で ${need}まい以上 とりかえそう！`);
           } else {
             statusBanner.classList.add("turn-player");
-            if (selectedIdx !== -1) {
+            const badge = document.createElement("span");
+            badge.className = "turn-badge player";
+            badge.textContent = "あなたの ばん";
+            statusBanner.appendChild(badge);
+
+            if (isAnimating) {
+              statusBanner.append("こまを うごかしています…");
+            } else if (selectedIdx !== -1) {
               statusBanner.append("動かしたい マスを えらんでね。");
             } else {
-              statusBanner.append("あなたの ばんです。動かす「歩」を えらんでね。");
+              statusBanner.append("動かす「歩」を えらんでね。");
             }
           }
         }
@@ -1519,38 +2371,55 @@
         playerCard.classList.toggle("active-turn", !gameOver && currentTurn === PLAYER);
         cpuCard.classList.toggle("active-turn", !gameOver && currentTurn === CPU);
 
+        const locked = isInputLocked();
+        boardGrid.classList.toggle("locked", locked);
+        boardGrid.classList.toggle("cpu-waiting", !gameOver && currentTurn === CPU);
+        boardShell.classList.toggle("cpu-turn", !gameOver && currentTurn === CPU);
+
         renderStatusBanner();
+
+        const isSlidePhase = Boolean(activeAnim && activeAnim.phase === "slide");
 
         // Board cells
         for (let i = 0; i < CELLS; i++) {
           const cell = cellEls[i];
-          const val = board[i];
+          let displayVal = board[i];
+          if (isSlidePhase) {
+            if (i === activeAnim.toIdx) {
+              displayVal = EMPTY;
+            } else if (activeAnim.capturedSet.has(i)) {
+              displayVal = otherSide(activeAnim.side);
+            }
+          }
 
           cell.className = "cell";
           if (lastMove && lastMove.from === i) cell.classList.add("last-from");
           if (lastMove && lastMove.to === i) cell.classList.add("last-to");
           if (i === selectedIdx) cell.classList.add("selected");
-          if (!gameOver && currentTurn === PLAYER && val === PLAYER) {
+          if (!locked && displayVal === PLAYER) {
             cell.classList.add("playable");
           }
-          if (validMovesSet.has(i)) {
+          if (!locked && validMovesSet.has(i)) {
             cell.classList.add("valid-move");
           }
           if (lastCaptureCells.has(i)) {
             cell.classList.add("captured-flash");
+            if (lastCaptureSide === CPU) {
+              cell.classList.add("sad");
+            }
           }
 
           cell.textContent = "";
 
-          if (val !== EMPTY) {
+          if (displayVal !== EMPTY) {
             const wrap = document.createElement("div");
             wrap.className = "piece-wrap";
             const piece = document.createElement("div");
-            piece.className = val === PLAYER ? "piece player" : "piece cpu";
-            piece.textContent = val === PLAYER ? "歩" : "と";
+            piece.className = displayVal === PLAYER ? "piece player" : "piece cpu";
+            piece.textContent = displayVal === PLAYER ? "歩" : "と";
             wrap.appendChild(piece);
             cell.appendChild(wrap);
-          } else if (validMovesSet.has(i)) {
+          } else if (!locked && validMovesSet.has(i)) {
             const dot = document.createElement("div");
             dot.className = "move-dot";
             cell.appendChild(dot);
@@ -1566,6 +2435,7 @@
       }
 
       function setLevel(lv) {
+        clearCaptureFx();
         aiLevel = lv;
         const info = LEVEL_INFO[lv];
         levelBadge.textContent = `レベル ${lv}（${info.name}）`;
@@ -1592,6 +2462,7 @@
       closeOverlayBtn.addEventListener("click", () => {
         resultOverlay.classList.remove("visible");
       });
+      window.addEventListener("resize", repositionActiveAnim);
 
       // Initialize
       setLevel(3);
