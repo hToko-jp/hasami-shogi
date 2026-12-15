@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>はさみ将棋</title>
+  <style>
+    :root {
+      --bg-page: #faf5e8;
+      --bg-card: #fffdf7;
+      --bg-soft: #f3ead4;
+      --border-soft: #e2d3b0;
+      --wood-frame: #c89b5b;
+      --wood-frame-dark: #9b7037;
+      --wood-board: #f2d9a2;
+      --wood-board-alt: #edd093;
+      --grid-line: #9a6e3a;
+      --ink-main: #3a2b1c;
+      --ink-muted: #6f5c47;
+      --player-piece-bg: #fff8e6;
+      --player-piece-edge: #d8ba7c;
+      --player-ink: #2c2117;
+      --cpu-piece-bg: #ffefe8;
+      --cpu-piece-edge: #e29b8e;
+      --cpu-ink: #c6362c;
+      --accent-green: #2c8f66;
+      --accent-green-soft: #dff4ea;
+      --accent-amber: #d98218;
+      --accent-amber-soft: #fff2d6;
+      --accent-red: #c93b32;
+      --accent-red-soft: #fde8e6;
+      --select-cell: #ffe680;
+      --last-from: rgba(255, 224, 130, 0.45);
+      --last-to: rgba(255, 200, 90, 0.58);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-soft: 0 4px 14px rgba(80, 55, 25, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-main);
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 3.5vw, 1.8rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink-main);
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .btn-restart {
+      background: #fff;
+      border: 2px solid var(--wood-frame);
+      color: var(--ink-main);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(90, 60, 20, 0.08);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-restart:hover {
+      background: var(--accent-amber-soft);
+    }
+
+    .btn-restart:active {
+      transform: scale(0.97);
+    }
+
+    /* Main layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 880px) {
+      .app {
+        padding: 18px 20px 28px;
+      }
+      .layout {
+        grid-template-columns: minmax(420px, 520px) 1fr;
+        gap: 20px;
+      }
+    }
+
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .score-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(80, 55, 25, 0.06);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .score-card.active-turn {
+      border-color: var(--accent-green);
+      background: #f5fcf8;
+    }
+
+    .score-card.cpu.active-turn {
+      border-color: var(--cpu-ink);
+      background: #fff8f7;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .player-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .mini-koma {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 26px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      line-height: 1;
+      clip-path: polygon(50% 4%, 92% 24%, 96% 96%, 4% 96%, 8% 24%);
+      background: var(--player-piece-bg);
+      color: var(--player-ink);
+      box-shadow: inset 0 -2px 0 var(--player-piece-edge);
+      filter: drop-shadow(0 1px 1px rgba(60, 35, 10, 0.22));
+    }
+
+    .mini-koma.cpu {
+      clip-path: polygon(4% 4%, 96% 4%, 92% 76%, 50% 96%, 8% 76%);
+      background: var(--cpu-piece-bg);
+      color: var(--cpu-ink);
+      box-shadow: inset 0 2px 0 var(--cpu-piece-edge);
+      padding-bottom: 2px;
+    }
+
+    .score-num {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .score-num strong {
+      font-size: 1.2rem;
+    }
+
+    .pips {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .pip {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #ece3cf;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .pip.filled-player {
+      background: var(--accent-green);
+    }
+
+    .pip.filled-cpu {
+      background: var(--cpu-ink);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      width: 100%;
+      max-width: 520px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(80, 55, 25, 0.05);
+    }
+
+    .status-banner.turn-player {
+      background: var(--accent-green-soft);
+      border-color: #9ad8bd;
+      color: #195e42;
+    }
+
+    .status-banner.turn-cpu {
+      background: var(--accent-amber-soft);
+      border-color: #ebc98b;
+      color: #7d4a09;
+    }
+
+    .status-banner.alert-danger {
+      background: var(--accent-red-soft);
+      border-color: #ebb0ab;
+      color: #8f221b;
+    }
+
+    .status-banner.alert-win {
+      background: #e3f7ec;
+      border-color: #6bc499;
+      color: #135a3b;
+    }
+
+    .capture-toast {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* Board */
+    .board-shell {
+      position: relative;
+      width: min(94vw, 500px);
+      aspect-ratio: 1 / 1;
+      padding: clamp(6px, 1.8vw, 12px);
+      background: linear-gradient(145deg, #d7ae6e, #bc8d4e);
+      border-radius: 14px;
+      border: 2px solid var(--wood-frame-dark);
+      box-shadow:
+        0 8px 22px rgba(75, 48, 18, 0.18),
+        inset 0 1px 2px rgba(255, 255, 255, 0.45);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 880px) {
+      .board-shell {
+        width: 100%;
+        max-width: 520px;
+      }
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      background: var(--wood-board);
+      border: 2px solid var(--grid-line);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cell {
+      position: relative;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6%;
+      background: transparent;
+      cursor: default;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease;
+    }
+
+    .cell:nth-child(9n) {
+      border-right: none;
+    }
+
+    .cell:nth-child(n + 73) {
+      border-bottom: none;
+    }
+
+    .cell.last-from {
+      background: var(--last-from);
+    }
+
+    .cell.last-to {
+      background: var(--last-to);
+    }
+
+    .cell.selected {
+      background: var(--select-cell);
+    }
+
+    .cell.playable {
+      cursor: pointer;
+    }
+
+    .cell.valid-move {
+      cursor: pointer;
+      background: rgba(66, 179, 129, 0.16);
+    }
+
+    .cell.valid-move:hover {
+      background: rgba(66, 179, 129, 0.28);
+    }
+
+    .move-dot {
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background: rgba(38, 145, 100, 0.65);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    .cell.captured-flash::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 4px;
+      border: 2px solid var(--accent-amber);
+      background: rgba(255, 210, 90, 0.35);
+      pointer-events: none;
+      animation: popFade 0.65s ease-out forwards;
+    }
+
+    @keyframes popFade {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.85); }
+    }
+
+    /* Piece */
+    .piece-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 2px 2px rgba(60, 35, 10, 0.28));
+      transition: transform 0.14s ease;
+      pointer-events: none;
+    }
+
+    .cell.selected .piece-wrap {
+      transform: translateY(-3px) scale(1.07);
+      filter: drop-shadow(0 5px 5px rgba(50, 30, 10, 0.35));
+    }
+
+    .piece {
+      width: 90%;
+      height: 94%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 3.8vw, 1.45rem);
+      line-height: 1;
+    }
+
+    @media (min-width: 880px) {
+      .piece {
+        font-size: 1.45rem;
+      }
+    }
+
+    .piece.player {
+      clip-path: polygon(50% 3%, 92% 24%, 97% 97%, 3% 97%, 8% 24%);
+      background: linear-gradient(180deg, #fffcf2 0%, #f7e9c7 100%);
+      color: var(--player-ink);
+      padding-top: 10%;
+      box-shadow: inset 0 -3px 0 #d5b476;
+    }
+
+    .piece.cpu {
+      clip-path: polygon(3% 3%, 97% 3%, 92% 76%, 50% 97%, 8% 76%);
+      background: linear-gradient(180deg, #fff4ef 0%, #fbdcd2 100%);
+      color: var(--cpu-ink);
+      padding-bottom: 10%;
+      box-shadow: inset 0 3px 0 #e09a8e;
+    }
+
+    /* Game Over Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 32, 16, 0.56);
+      border-radius: 12px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay.visible {
+      display: flex;
+    }
+
+    .overlay-card {
+      background: var(--bg-card);
+      border: 3px solid var(--wood-frame);
+      border-radius: 18px;
+      padding: 20px 18px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .overlay-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin: 0 0 8px;
+    }
+
+    .overlay-title.win {
+      color: var(--accent-green);
+    }
+
+    .overlay-title.lose {
+      color: var(--cpu-ink);
+    }
+
+    .overlay-reason {
+      margin: 0 0 16px;
+      font-size: 0.95rem;
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    .overlay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(30, 110, 75, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #247855;
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--ink-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    /* Level Selector */
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .level-desc {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .level-buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .level-btn {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-main);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: all 0.14s ease;
+    }
+
+    .level-btn span.sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .level-btn.active {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: #6b3f04;
+    }
+
+    .level-btn.active span.sub {
+      color: #8b5308;
+    }
+
+    /* Rules */
+    .rules-list {
+      margin: 0;
+      padding-left: 1.2em;
+      font-size: 0.87rem;
+      color: var(--ink-main);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rules-list li strong {
+      color: #8c4d08;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>はさみ将棋</h1>
+        <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
+      </div>
+      <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
+    </header>
+
+    <main class="layout">
+      <section class="board-column" aria-label="将棋ばん">
+        <div class="scoreboard">
+          <div class="score-card player" id="playerCard">
+            <div class="score-top">
+              <div class="player-label">
+                <span class="mini-koma" aria-hidden="true">歩</span>
+                <span>あなた</span>
+              </div>
+              <div class="score-num"><strong id="playerCaptured">0</strong> / 5枚</div>
+            </div>
+            <div class="pips" id="playerPips" aria-hidden="true">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+
+          <div class="score-card cpu" id="cpuCard">
+            <div class="score-top">
+              <div class="player-label">
+                <span class="mini-koma cpu" aria-hidden="true">と</span>
+                <span>CPU</span>
+              </div>
+              <div class="score-num"><strong id="cpuCaptured">0</strong> / 5枚</div>
+            </div>
+            <div class="pips" id="cpuPips" aria-hidden="true">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner turn-player" id="statusBanner" role="status" aria-live="polite">
+          あなたの ばんです。動かす「歩」を えらんでね。
+        </div>
+
+        <div class="board-shell">
+          <div class="board-grid" id="boardGrid" role="grid" aria-label="9かける9のはさみ将棋の盤"></div>
+
+          <div class="overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+            <div class="overlay-card">
+              <h2 class="overlay-title" id="overlayTitle">あなたの 勝ち！</h2>
+              <p class="overlay-reason" id="overlayReason"></p>
+              <div class="overlay-actions">
+                <button type="button" class="btn-primary" id="playAgainBtn">もういちど あそぶ</button>
+                <button type="button" class="btn-secondary" id="closeOverlayBtn">ばんめんを 見る</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="card" aria-label="CPUのつよさ">
+          <h2 class="section-title">
+            <span>CPUの つよさ</span>
+            <span class="level-desc" id="levelDesc">バランスよく かんがえます</span>
+          </h2>
+          <div class="level-buttons" id="levelButtons">
+            <button type="button" class="level-btn" data-level="1">1<span class="sub">やさしい</span></button>
+            <button type="button" class="level-btn" data-level="2">2<span class="sub">すこし</span></button>
+            <button type="button" class="level-btn active" data-level="3">3<span class="sub">ふつう</span></button>
+            <button type="button" class="level-btn" data-level="4">4<span class="sub">つよい</span></button>
+            <button type="button" class="level-btn" data-level="5">5<span class="sub">さいきょう</span></button>
+          </div>
+        </section>
+
+        <section class="card" aria-label="あそびかた">
+          <h2 class="section-title">あそびかた（ルール）</h2>
+          <ul class="rules-list">
+            <li><strong>動かし方：</strong> 自分のこま（歩）を タテ・ヨコに 何マスでも まっすぐ 動かせます（とびこえ・ななめは ダメ）。</li>
+            <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（タテ・ヨコ 同時もOK。自分から あいだに入っても 取られません）。</li>
+            <li><strong>とり方② すみ・はしの囲み取り：</strong> ばんの はしや すみに ついている 相手のこまを、自分のこまと かべで かこんで 動けなくすると 取れます（すみは 両どなりを ふさげば 取れます）。</li>
+            <li><strong>勝ちのルール：</strong> 先に <strong>5まい</strong> 取ったら 勝ち！ また、<strong>3まい差</strong>を つけたあと、相手が つぎの1手で 2まい差以内に もどせなければ 勝ちです。</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SIZE = 9;
+      const CELLS = SIZE * SIZE;
+      const EMPTY = 0;
+      const PLAYER = 1; // 歩 (bottom row 8)
+      const CPU = 2;    // と (top row 0)
+
+      const DIRS = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+      ];
+
+      const LEVEL_INFO = {
+        1: { name: "やさしい", desc: "ランダムが多めです" },
+        2: { name: "すこしつよい", desc: "取れるこまを ねらいます" },
+        3: { name: "ふつう", desc: "バランスよく かんがえます" },
+        4: { name: "つよい", desc: "先を読んで しっかり指します" },
+        5: { name: "さいきょう", desc: "深く先読みして 本気です" }
+      };
+
+      const WIN_SCORE = 1000000;
+
+      // Game State
+      let board = new Int8Array(CELLS);
+      let captured = { [PLAYER]: 0, [CPU]: 0 };
+      let currentTurn = PLAYER;
+      let selectedIdx = -1;
+      let validMovesSet = new Set();
+      let lastMove = null; // { from, to }
+      let lastCaptureCells = new Set();
+      let lastEventText = "";
+      let gameOver = false;
+      let winner = 0;
+      let winReason = "";
+      let aiLevel = 3;
+      let cpuTimerId = null;
+      let searchToken = 0;
+
+      // DOM elements
+      const boardGrid = document.getElementById("boardGrid");
+      const playerCard = document.getElementById("playerCard");
+      const cpuCard = document.getElementById("cpuCard");
+      const playerCapturedEl = document.getElementById("playerCaptured");
+      const cpuCapturedEl = document.getElementById("cpuCaptured");
+      const playerPipsEl = document.getElementById("playerPips");
+      const cpuPipsEl = document.getElementById("cpuPips");
+      const statusBanner = document.getElementById("statusBanner");
+      const levelBadge = document.getElementById("levelBadge");
+      const levelDesc = document.getElementById("levelDesc");
+      const levelButtonsEl = document.getElementById("levelButtons");
+      const restartBtn = document.getElementById("restartBtn");
+      const resultOverlay = document.getElementById("resultOverlay");
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlayReason = document.getElementById("overlayReason");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const closeOverlayBtn = document.getElementById("closeOverlayBtn");
+
+      // Pre-allocated scratch buffers for fast AI surround detection
+      const bfsVisited = new Uint8Array(CELLS);
+      const bfsQueue = new Int8Array(CELLS);
+      const bfsComp = new Int8Array(CELLS);
+
+      // Build 9x9 DOM grid once
+      const cellEls = [];
+      for (let i = 0; i < CELLS; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.dataset.idx = String(i);
+        cell.setAttribute("role", "gridcell");
+        cell.addEventListener("click", () => onCellClick(i));
+        boardGrid.appendChild(cell);
+        cellEls.push(cell);
+      }
+
+      function rcToIdx(r, c) {
+        return r * SIZE + c;
+      }
+
+      function idxToR(idx) {
+        return (idx / SIZE) | 0;
+      }
+
+      function idxToC(idx) {
+        return idx % SIZE;
+      }
+
+      function otherSide(side) {
+        return side === PLAYER ? CPU : PLAYER;
+      }
+
+      function initGame() {
+        searchToken++;
+        if (cpuTimerId !== null) {
+          clearTimeout(cpuTimerId);
+          cpuTimerId = null;
+        }
+
+        board.fill(EMPTY);
+        for (let c = 0; c < SIZE; c++) {
+          board[rcToIdx(0, c)] = CPU;
+          board[rcToIdx(SIZE - 1, c)] = PLAYER;
+        }
+
+        captured[PLAYER] = 0;
+        captured[CPU] = 0;
+        currentTurn = PLAYER;
+        selectedIdx = -1;
+        validMovesSet.clear();
+        lastMove = null;
+        lastCaptureCells.clear();
+        lastEventText = "";
+        gameOver = false;
+        winner = 0;
+        winReason = "";
+        resultOverlay.classList.remove("visible");
+
+        render();
+      }
+
+      // Compute legal destination indices for a piece at fromIdx
+      function getPieceMoves(b, fromIdx) {
+        const moves = [];
+        const r = idxToR(fromIdx);
+        const c = idxToC(fromIdx);
+        for (let d = 0; d < 4; d++) {
+          const dr = DIRS[d][0];
+          const dc = DIRS[d][1];
+          let nr = r + dr;
+          let nc = c + dc;
+          while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const ni = rcToIdx(nr, nc);
+            if (b[ni] !== EMPTY) break;
+            moves.push(ni);
+            nr += dr;
+            nc += dc;
+          }
+        }
+        return moves;
+      }
+
+      // Generate all legal moves { from, to } for side
+      function generateAllMoves(b, side) {
+        const moves = [];
+        for (let i = 0; i < CELLS; i++) {
+          if (b[i] !== side) continue;
+          const r = idxToR(i);
+          const c = idxToC(i);
+          for (let d = 0; d < 4; d++) {
+            const dr = DIRS[d][0];
+            const dc = DIRS[d][1];
+            let nr = r + dr;
+            let nc = c + dc;
+            while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+              const ni = rcToIdx(nr, nc);
+              if (b[ni] !== EMPTY) break;
+              moves.push((i << 7) | ni); // Packed move: from (high), to (low 7 bits)
+              nr += dr;
+              nc += dc;
+            }
+          }
+        }
+        return moves;
+      }
+
+      function unpackFrom(m) {
+        return m >> 7;
+      }
+
+      function unpackTo(m) {
+        return m & 127;
+      }
+
+      // Execute a move on a board array (mutates nextBoard) and return captured indices if collectList is provided
+      function applyMoveInPlace(b, fromIdx, toIdx, side, collectList) {
+        const opp = otherSide(side);
+        b[toIdx] = side;
+        b[fromIdx] = EMPTY;
+
+        const r = idxToR(toIdx);
+        const c = idxToC(toIdx);
+        let totalCaptured = 0;
+
+        // 1. Sandwich capture in all 4 directions
+        for (let d = 0; d < 4; d++) {
+          const dr = DIRS[d][0];
+          const dc = DIRS[d][1];
+          let nr = r + dr;
+          let nc = c + dc;
+          let count = 0;
+
+          while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const ni = rcToIdx(nr, nc);
+            if (b[ni] === opp) {
+              count++;
+              nr += dr;
+              nc += dc;
+            } else {
+              break;
+            }
+          }
+
+          if (count > 0 && nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const endIdx = rcToIdx(nr, nc);
+            if (b[endIdx] === side) {
+              // Remove sandwiched opponent pieces
+              let cr = r + dr;
+              let cc = c + dc;
+              for (let k = 0; k < count; k++) {
+                const ci = rcToIdx(cr, cc);
+                b[ci] = EMPTY;
+                if (collectList) collectList.push(ci);
+                totalCaptured++;
+                cr += dr;
+                cc += dc;
+              }
+            }
+          }
+        }
+
+        // 2. Corner / edge surround capture for opponent groups touching board edge
+        bfsVisited.fill(0);
+        for (let i = 0; i < CELLS; i++) {
+          if (b[i] !== opp || bfsVisited[i]) continue;
+
+          let qHead = 0;
+          let qTail = 0;
+          let compLen = 0;
+          let touchesEdge = false;
+          let hasEmptyNeighbor = false;
+
+          bfsVisited[i] = 1;
+          bfsQueue[qTail++] = i;
+
+          while (qHead < qTail) {
+            const cur = bfsQueue[qHead++];
+            bfsComp[compLen++] = cur;
+
+            const cr = idxToR(cur);
+            const cc = idxToC(cur);
+            if (cr === 0 || cr === SIZE - 1 || cc === 0 || cc === SIZE - 1) {
+              touchesEdge = true;
+            }
+
+            for (let d = 0; d < 4; d++) {
+              const nr = cr + DIRS[d][0];
+              const nc = cc + DIRS[d][1];
+              if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+              const ni = rcToIdx(nr, nc);
+              const val = b[ni];
+              if (val === EMPTY) {
+                hasEmptyNeighbor = true;
+              } else if (val === opp && !bfsVisited[ni]) {
+                bfsVisited[ni] = 1;
+                bfsQueue[qTail++] = ni;
+              }
+            }
+          }
+
+          if (touchesEdge && !hasEmptyNeighbor) {
+            for (let k = 0; k < compLen; k++) {
+              const ci = bfsComp[k];
+              b[ci] = EMPTY;
+              if (collectList) collectList.push(ci);
+              totalCaptured++;
+            }
+          }
+        }
+
+        return totalCaptured;
+      }
+
+      // Check game end immediately after `mover` completes a move
+      function checkEndAfterMove(b, capPlayer, capCpu, mover) {
+        const capMover = mover === PLAYER ? capPlayer : capCpu;
+        const opp = otherSide(mover);
+        const capOpp = opp === PLAYER ? capPlayer : capCpu;
+
+        if (capMover >= 5) {
+          return {
+            ended: true,
+            winner: mover,
+            reason: `${mover === PLAYER ? "あなた" : "CPU"}が 5まい 取ったので 勝ち！`
+          };
+        }
+
+        // 3-piece difference rule:
+        // If opponent already led by >=3 before this turn and mover failed to reduce diff to <=2
+        if (capOpp - capMover >= 3) {
+          return {
+            ended: true,
+            winner: opp,
+            reason: `${opp === PLAYER ? "あなた" : "CPU"}が ${capOpp - capMover}まい差を まもりきって 勝ち！`
+          };
+        }
+
+        // No legal moves check for next player
+        const oppMoves = generateAllMoves(b, opp);
+        if (oppMoves.length === 0) {
+          return {
+            ended: true,
+            winner: mover,
+            reason: `${opp === PLAYER ? "あなた" : "CPU"}が 動けるマスが なくなったので ${mover === PLAYER ? "あなた" : "CPU"}の 勝ち！`
+          };
+        }
+
+        return { ended: false, winner: 0, reason: "" };
+      }
+
+      // Player interaction
+      function onCellClick(idx) {
+        if (gameOver || currentTurn !== PLAYER) return;
+
+        const val = board[idx];
+
+        // Selecting / switching own piece
+        if (val === PLAYER) {
+          if (selectedIdx === idx) {
+            selectedIdx = -1;
+            validMovesSet.clear();
+          } else {
+            selectedIdx = idx;
+            validMovesSet = new Set(getPieceMoves(board, idx));
+          }
+          render();
+          return;
+        }
+
+        // Moving selected piece to empty valid square
+        if (selectedIdx !== -1 && validMovesSet.has(idx)) {
+          performMove(selectedIdx, idx, PLAYER);
+        } else {
+          selectedIdx = -1;
+          validMovesSet.clear();
+          render();
+        }
+      }
+
+      function performMove(fromIdx, toIdx, side) {
+        const capturedList = [];
+        const took = applyMoveInPlace(board, fromIdx, toIdx, side, capturedList);
+        captured[side] += took;
+
+        lastMove = { from: fromIdx, to: toIdx };
+        lastCaptureCells = new Set(capturedList);
+        selectedIdx = -1;
+        validMovesSet.clear();
+
+        if (took > 0) {
+          lastEventText = side === PLAYER
+            ? `「と」を ${took}まい とったよ！`
+            : `CPUが ${took}まい とったよ`;
+        } else {
+          lastEventText = "";
+        }
+
+        const result = checkEndAfterMove(board, captured[PLAYER], captured[CPU], side);
+        if (result.ended) {
+          gameOver = true;
+          winner = result.winner;
+          winReason = result.reason;
+          render();
+          showResultOverlay();
+          return;
+        }
+
+        currentTurn = otherSide(side);
+        render();
+
+        if (currentTurn === CPU) {
+          scheduleCpuMove();
+        }
+      }
+
+      function scheduleCpuMove() {
+        const token = ++searchToken;
+        const delay = aiLevel <= 2 ? 280 : 240;
+        cpuTimerId = setTimeout(() => {
+          cpuTimerId = null;
+          if (token !== searchToken || gameOver || currentTurn !== CPU) return;
+          const move = chooseCpuMove(board, captured[PLAYER], captured[CPU], aiLevel);
+          if (move !== -1 && token === searchToken && !gameOver && currentTurn === CPU) {
+            performMove(unpackFrom(move), unpackTo(move), CPU);
+          }
+        }, delay);
+      }
+
+      // ================= AI ENGINE =================
+
+      function evaluateBoard(b, capPlayer, capCpu, sideToMove, level) {
+        // Material score
+        const matDiff = capCpu - capPlayer;
+        let score = matDiff * 1400;
+
+        // 3-piece diff urgency
+        if (capCpu - capPlayer >= 3) {
+          score += 500;
+        } else if (capPlayer - capCpu >= 3) {
+          score -= 500;
+        }
+
+        if (level <= 2) {
+          // Simple positional bonus
+          for (let i = 0; i < CELLS; i++) {
+            const v = b[i];
+            if (v === EMPTY) continue;
+            const r = idxToR(i);
+            const c = idxToC(i);
+            const centerBonus = (4 - Math.abs(4 - r)) * 4 + (4 - Math.abs(4 - c)) * 4;
+            score += (v === CPU ? centerBonus : -centerBonus);
+          }
+          return score;
+        }
+
+        // Richer evaluation for Levels 3-5
+        let cpuMob = 0;
+        let playerMob = 0;
+        let cpuPos = 0;
+        let playerPos = 0;
+        let cpuThreat = 0;
+        let playerThreat = 0;
+
+        for (let i = 0; i < CELLS; i++) {
+          const v = b[i];
+          if (v === EMPTY) continue;
+          const r = idxToR(i);
+          const c = idxToC(i);
+          const opp = v === CPU ? PLAYER : CPU;
+
+          // Center control & avoiding getting pinned on outer edge
+          const distCenter = Math.abs(4 - r) + Math.abs(4 - c);
+          let pos = (8 - distCenter) * 7;
+          if ((r === 0 || r === 8) && (c === 0 || c === 8)) {
+            pos -= 22; // corner vulnerability
+          } else if (r === 0 || r === 8 || c === 0 || c === 8) {
+            pos -= 8;
+          }
+
+          // Mobility & adjacent pressure/support
+          let emptyAdj = 0;
+          let friendlyAdj = 0;
+          let oppAdj = 0;
+          for (let d = 0; d < 4; d++) {
+            const nr = r + DIRS[d][0];
+            const nc = c + DIRS[d][1];
+            if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
+            const nv = b[rcToIdx(nr, nc)];
+            if (nv === EMPTY) emptyAdj++;
+            else if (nv === v) friendlyAdj++;
+            else oppAdj++;
+          }
+
+          // Count open slide squares (rough mobility)
+          let slide = 0;
+          for (let d = 0; d < 4; d++) {
+            const dr = DIRS[d][0];
+            const dc = DIRS[d][1];
+            let nr = r + dr;
+            let nc = c + dc;
+            while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+              if (b[rcToIdx(nr, nc)] !== EMPTY) break;
+              slide++;
+              nr += dr;
+              nc += dc;
+            }
+          }
+
+          // Check half-sandwich vulnerability (opponent on one side, empty on opposite side)
+          let vuln = 0;
+          if (r > 0 && r < 8) {
+            const up = b[rcToIdx(r - 1, c)];
+            const dn = b[rcToIdx(r + 1, c)];
+            if ((up === opp && dn === EMPTY) || (dn === opp && up === EMPTY)) {
+              vuln += 45;
+            }
+          }
+          if (c > 0 && c < 8) {
+            const lf = b[rcToIdx(r, c - 1)];
+            const rt = b[rcToIdx(r, c + 1)];
+            if ((lf === opp && rt === EMPTY) || (rt === opp && lf === EMPTY)) {
+              vuln += 45;
+            }
+          }
+
+          // Low liberties near edge warning
+          if ((r === 0 || r === 8 || c === 0 || c === 8) && emptyAdj === 1 && oppAdj >= 1) {
+            vuln += 55;
+          }
+
+          pos += friendlyAdj * 10 - vuln;
+
+          if (v === CPU) {
+            cpuMob += slide;
+            cpuPos += pos;
+            playerThreat -= vuln;
+          } else {
+            playerMob += slide;
+            playerPos += pos;
+            cpuThreat -= vuln;
+          }
+        }
+
+        score += (cpuPos - playerPos);
+        score += (cpuMob - playerMob) * 5;
+        if (level >= 4) {
+          // Bonus for side to move having active threats
+          score += sideToMove === CPU ? 15 : -15;
+          score += (playerThreat - cpuThreat) * 0.2;
+        }
+        return score;
+      }
+
+      // Fast move ordering score (higher = search first)
+      function scoreMoveForOrder(b, move, side) {
+        const from = unpackFrom(move);
+        const to = unpackTo(move);
+        const opp = otherSide(side);
+        const r = idxToR(to);
+        const c = idxToC(to);
+        let s = 0;
+
+        // Check quick sandwich potential on arrival square
+        for (let d = 0; d < 4; d++) {
+          const dr = DIRS[d][0];
+          const dc = DIRS[d][1];
+          let nr = r + dr;
+          let nc = c + dc;
+          let count = 0;
+          while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const ni = rcToIdx(nr, nc);
+            if (ni === from) break; // piece just left `from`
+            if (b[ni] === opp) {
+              count++;
+              nr += dr;
+              nc += dc;
+            } else {
+              break;
+            }
+          }
+          if (count > 0 && nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            const endIdx = rcToIdx(nr, nc);
+            if (endIdx !== from && b[endIdx] === side) {
+              s += count * 1000;
+            }
+          }
+        }
+
+        // Slight preference for moving toward center
+        s += (8 - (Math.abs(4 - r) + Math.abs(4 - c))) * 3;
+        return s;
+      }
+
+      function orderMoves(b, moves, side, pvMove) {
+        const scored = new Array(moves.length);
+        for (let i = 0; i < moves.length; i++) {
+          const m = moves[i];
+          const sc = (m === pvMove) ? 10000000 : scoreMoveForOrder(b, m, side);
+          scored[i] = { m, sc };
+        }
+        scored.sort((a, b2) => b2.sc - a.sc);
+        for (let i = 0; i < moves.length; i++) {
+          moves[i] = scored[i].m;
+        }
+      }
+
+      function chooseCpuMove(b, capPlayer, capCpu, level) {
+        const moves = generateAllMoves(b, CPU);
+        if (moves.length === 0) return -1;
+
+        // Level 1: mostly random, occasionally notices immediate capture
+        if (level === 1) {
+          if (Math.random() < 0.25) {
+            const capMoves = [];
+            for (let i = 0; i < moves.length; i++) {
+              const nb = new Int8Array(b);
+              const took = applyMoveInPlace(nb, unpackFrom(moves[i]), unpackTo(moves[i]), CPU, null);
+              if (took > 0) capMoves.push(moves[i]);
+            }
+            if (capMoves.length > 0) {
+              return capMoves[(Math.random() * capMoves.length) | 0];
+            }
+          }
+          return moves[(Math.random() * moves.length) | 0];
+        }
+
+        // Level 2: 1-ply capture/win check with high randomness on quiet moves
+        if (level === 2) {
+          let bestMoves = [];
+          let bestScore = -Infinity;
+          for (let i = 0; i < moves.length; i++) {
+            const m = moves[i];
+            const nb = new Int8Array(b);
+            const took = applyMoveInPlace(nb, unpackFrom(m), unpackTo(m), CPU, null);
+            const nextCapCpu = capCpu + took;
+            const end = checkEndAfterMove(nb, capPlayer, nextCapCpu, CPU);
+            let sc;
+            if (end.ended) {
+              sc = end.winner === CPU ? WIN_SCORE : -WIN_SCORE;
+            } else {
+              sc = evaluateBoard(nb, capPlayer, nextCapCpu, PLAYER, 2);
+              // Miss captures ~25% of the time so kids have chances
+              if (took > 0 && Math.random() < 0.25) {
+                sc -= took * 1400;
+              }
+              sc += (Math.random() - 0.5) * 140;
+            }
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestMoves = [m];
+            } else if (sc === bestScore) {
+              bestMoves.push(m);
+            }
+          }
+          return bestMoves[(Math.random() * bestMoves.length) | 0];
+        }
+
+        // Levels 3, 4, 5: Alpha-Beta search
+        const deadline = performance.now() + (level === 5 ? 380 : level === 4 ? 180 : 90);
+        const maxDepth = level === 5 ? 4 : level === 4 ? 3 : 2;
+        const jitter = level === 3 ? 26 : 4;
+
+        let nodes = 0;
+        let aborted = false;
+
+        function alphabeta(nodeBoard, cPlayer, cCpu, depth, alpha, beta, side, ply) {
+          nodes++;
+          if ((nodes & 255) === 0 && performance.now() > deadline) {
+            aborted = true;
+            return 0;
+          }
+
+          const allMoves = generateAllMoves(nodeBoard, side);
+          if (allMoves.length === 0) {
+            // No legal move = loss for side
+            return side === CPU ? (-WIN_SCORE + ply) : (WIN_SCORE - ply);
+          }
+
+          if (depth === 0) {
+            return evaluateBoard(nodeBoard, cPlayer, cCpu, side, level);
+          }
+
+          orderMoves(nodeBoard, allMoves, side, -1);
+
+          // At depth >= 3 for Level 5, limit quiet moves late in the list slightly? Keep full on <=2, beam only if huge
+          const maximizing = (side === CPU);
+          let bestVal = maximizing ? -Infinity : Infinity;
+          const opp = otherSide(side);
+
+          for (let i = 0; i < allMoves.length; i++) {
+            const m = allMoves[i];
+            const nb = new Int8Array(nodeBoard);
+            const took = applyMoveInPlace(nb, unpackFrom(m), unpackTo(m), side, null);
+            const nP = side === PLAYER ? cPlayer + took : cPlayer;
+            const nC = side === CPU ? cCpu + took : cCpu;
+
+            const nMoverCap = side === CPU ? nC : nP;
+            const nOppCap = side === CPU ? nP : nC;
+
+            let val;
+            if (nMoverCap >= 5) {
+              val = maximizing ? (WIN_SCORE - ply) : (-WIN_SCORE + ply);
+            } else if (nOppCap - nMoverCap >= 3) {
+              // Mover failed to recover from 3-piece deficit on their 1 move
+              val = maximizing ? (-WIN_SCORE + ply) : (WIN_SCORE - ply);
+            } else {
+              val = alphabeta(nb, nP, nC, depth - 1, alpha, beta, opp, ply + 1);
+            }
+
+            if (aborted) return 0;
+
+            if (maximizing) {
+              if (val > bestVal) bestVal = val;
+              if (bestVal > alpha) alpha = bestVal;
+              if (alpha >= beta) break;
+            } else {
+              if (val < bestVal) bestVal = val;
+              if (bestVal < beta) beta = bestVal;
+              if (alpha >= beta) break;
+            }
+          }
+
+          return bestVal;
+        }
+
+        let bestMove = moves[0];
+        let pvMove = -1;
+
+        for (let depth = 1; depth <= maxDepth; depth++) {
+          aborted = false;
+          orderMoves(b, moves, CPU, pvMove);
+
+          let curBestMove = moves[0];
+          let curBestVal = -Infinity;
+          let alpha = -Infinity;
+          const beta = Infinity;
+
+          for (let i = 0; i < moves.length; i++) {
+            const m = moves[i];
+            const nb = new Int8Array(b);
+            const took = applyMoveInPlace(nb, unpackFrom(m), unpackTo(m), CPU, null);
+            const nC = capCpu + took;
+
+            let val;
+            if (nC >= 5) {
+              val = WIN_SCORE;
+            } else if (capPlayer - nC >= 3) {
+              val = -WIN_SCORE;
+            } else {
+              val = alphabeta(nb, capPlayer, nC, depth - 1, alpha, beta, PLAYER, 1);
+            }
+
+            if (aborted) break;
+
+            // Add subtle variety on near-equal moves for Level 3 (or tiny tie-break on 4/5)
+            const tieNoise = (Math.random() - 0.5) * jitter;
+            const cmpVal = val + tieNoise;
+
+            if (cmpVal > curBestVal) {
+              curBestVal = cmpVal;
+              curBestMove = m;
+            }
+            if (val > alpha) alpha = val;
+          }
+
+          if (!aborted) {
+            bestMove = curBestMove;
+            pvMove = curBestMove;
+            // If forced win found, stop deepening
+            if (curBestVal >= WIN_SCORE - 100) break;
+          } else {
+            break;
+          }
+        }
+
+        return bestMove;
+      }
+
+      // ================= UI RENDERING =================
+
+      function renderPips(container, count, cls) {
+        const pips = container.children;
+        for (let i = 0; i < pips.length; i++) {
+          pips[i].className = i < count ? `pip ${cls}` : "pip";
+        }
+      }
+
+      function renderStatusBanner() {
+        statusBanner.className = "status-banner";
+        statusBanner.textContent = "";
+
+        if (gameOver) {
+          statusBanner.classList.add(winner === PLAYER ? "alert-win" : "alert-danger");
+          statusBanner.textContent = winReason;
+          return;
+        }
+
+        const diff = captured[PLAYER] - captured[CPU];
+
+        if (currentTurn === CPU) {
+          if (diff >= 3) {
+            statusBanner.classList.add("alert-win");
+            statusBanner.append(`チャンス！ ${diff}まい差！ CPUが つぎの1手で 2まい差以内に もどせなければ 勝ち！`);
+          } else {
+            statusBanner.classList.add("turn-cpu");
+            statusBanner.append("CPUが かんがえています…");
+          }
+        } else {
+          if (diff <= -3) {
+            statusBanner.classList.add("alert-danger");
+            const need = Math.abs(diff) - 2;
+            statusBanner.append(`ピンチ！ ${-diff}まい差！ つぎの1手で ${need}まい以上 とりかえそう！`);
+          } else {
+            statusBanner.classList.add("turn-player");
+            if (selectedIdx !== -1) {
+              statusBanner.append("動かしたい マスを えらんでね。");
+            } else {
+              statusBanner.append("あなたの ばんです。動かす「歩」を えらんでね。");
+            }
+          }
+        }
+
+        if (lastEventText) {
+          const toast = document.createElement("span");
+          toast.className = "capture-toast";
+          toast.textContent = lastEventText;
+          statusBanner.appendChild(toast);
+        }
+      }
+
+      function render() {
+        // Scoreboard
+        playerCapturedEl.textContent = String(captured[PLAYER]);
+        cpuCapturedEl.textContent = String(captured[CPU]);
+        renderPips(playerPipsEl, captured[PLAYER], "filled-player");
+        renderPips(cpuPipsEl, captured[CPU], "filled-cpu");
+
+        playerCard.classList.toggle("active-turn", !gameOver && currentTurn === PLAYER);
+        cpuCard.classList.toggle("active-turn", !gameOver && currentTurn === CPU);
+
+        renderStatusBanner();
+
+        // Board cells
+        for (let i = 0; i < CELLS; i++) {
+          const cell = cellEls[i];
+          const val = board[i];
+
+          cell.className = "cell";
+          if (lastMove && lastMove.from === i) cell.classList.add("last-from");
+          if (lastMove && lastMove.to === i) cell.classList.add("last-to");
+          if (i === selectedIdx) cell.classList.add("selected");
+          if (!gameOver && currentTurn === PLAYER && val === PLAYER) {
+            cell.classList.add("playable");
+          }
+          if (validMovesSet.has(i)) {
+            cell.classList.add("valid-move");
+          }
+          if (lastCaptureCells.has(i)) {
+            cell.classList.add("captured-flash");
+          }
+
+          cell.textContent = "";
+
+          if (val !== EMPTY) {
+            const wrap = document.createElement("div");
+            wrap.className = "piece-wrap";
+            const piece = document.createElement("div");
+            piece.className = val === PLAYER ? "piece player" : "piece cpu";
+            piece.textContent = val === PLAYER ? "歩" : "と";
+            wrap.appendChild(piece);
+            cell.appendChild(wrap);
+          } else if (validMovesSet.has(i)) {
+            const dot = document.createElement("div");
+            dot.className = "move-dot";
+            cell.appendChild(dot);
+          }
+        }
+      }
+
+      function showResultOverlay() {
+        overlayTitle.textContent = winner === PLAYER ? "あなたの 勝ち！" : "CPUの 勝ち！";
+        overlayTitle.className = "overlay-title " + (winner === PLAYER ? "win" : "lose");
+        overlayReason.textContent = winReason;
+        resultOverlay.classList.add("visible");
+      }
+
+      function setLevel(lv) {
+        aiLevel = lv;
+        const info = LEVEL_INFO[lv];
+        levelBadge.textContent = `レベル ${lv}（${info.name}）`;
+        levelDesc.textContent = info.desc;
+
+        const btns = levelButtonsEl.querySelectorAll(".level-btn");
+        btns.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.level) === lv);
+        });
+      }
+
+      // Event Listeners
+      levelButtonsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".level-btn");
+        if (!btn) return;
+        const lv = Number(btn.dataset.level);
+        if (lv >= 1 && lv <= 5) {
+          setLevel(lv);
+        }
+      });
+
+      restartBtn.addEventListener("click", initGame);
+      playAgainBtn.addEventListener("click", initGame);
+      closeOverlayBtn.addEventListener("click", () => {
+        resultOverlay.classList.remove("visible");
+      });
+
+      // Initialize
+      setLevel(3);
+      initGame();
+    })();
+  </script>
+</body>
+</html>
