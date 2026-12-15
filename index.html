@@ -70,19 +70,20 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 6px 10px;
+      padding: 10px 14px;
     }
 
     .title-wrap {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(1.3rem, 3vw, 1.6rem);
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
       font-weight: 800;
       letter-spacing: 0.04em;
       color: var(--ink-main);
@@ -91,11 +92,11 @@
     .level-badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--bg-soft);
       border: 1px solid var(--border-soft);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--ink-main);
     }
@@ -105,8 +106,8 @@
       border: 2px solid var(--wood-frame);
       color: var(--ink-main);
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.9rem;
+      padding: 6px 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       box-shadow: 0 2px 6px rgba(90, 60, 20, 0.08);
       transition: transform 0.1s ease, background-color 0.15s ease;
@@ -150,9 +151,62 @@
     .side-column {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
       min-width: 0;
+    }
+
+    @media (max-width: 879px) {
+      .scoreboard {
+        order: 1;
+      }
+      .status-banner {
+        order: 2;
+      }
+      .header {
+        order: 3;
+      }
+      .level-card {
+        order: 4;
+      }
+      .rules-card {
+        order: 5;
+      }
+    }
+
+    @media (min-width: 880px) {
+      .side-column > *:not(.rules-card) {
+        flex-shrink: 0;
+      }
+
+      .rules-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 0 1 auto;
+      }
+
+      .rules-heading {
+        flex-shrink: 0;
+      }
+
+      .rules-body {
+        max-height: 240px;
+        overflow-y: auto;
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+    }
+
+    @media (min-width: 880px) and (min-height: 540px) {
+      .side-column {
+        max-height: calc(100vh - 40px);
+        max-height: calc(100dvh - 40px);
+      }
+
+      .rules-body {
+        max-height: none;
+      }
     }
 
     /* Cards */
@@ -160,7 +214,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius-lg);
-      padding: 12px 14px;
+      padding: 10px 14px;
       box-shadow: var(--shadow-soft);
       width: 100%;
     }
@@ -169,11 +223,11 @@
     .scoreboard {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
 
-    @media (min-width: 440px) and (max-width: 879px) {
+    @media (min-width: 340px) {
       .scoreboard {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -183,7 +237,7 @@
       background: var(--bg-card);
       border: 2px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -240,18 +294,19 @@
     .player-label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
+      white-space: nowrap;
     }
 
     .mini-koma {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 26px;
-      font-size: 0.85rem;
+      width: 21px;
+      height: 23px;
+      font-size: 0.78rem;
       font-weight: 900;
       line-height: 1;
       clip-path: polygon(50% 4%, 92% 24%, 96% 96%, 4% 96%, 8% 24%);
@@ -259,6 +314,7 @@
       color: var(--player-ink);
       box-shadow: inset 0 -2px 0 var(--player-piece-edge);
       filter: drop-shadow(0 1px 1px rgba(60, 35, 10, 0.22));
+      flex-shrink: 0;
     }
 
     .mini-koma.cpu {
@@ -270,23 +326,24 @@
     }
 
     .score-num {
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .score-num strong {
-      font-size: 1.2rem;
+      font-size: 1.12rem;
     }
 
     .pips {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
     }
 
     .pip {
       flex: 1;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
       background: #ece3cf;
       transition: background-color 0.25s ease, transform 0.25s ease;
@@ -957,7 +1014,93 @@
       color: #8b5308;
     }
 
-    /* Rules */
+    /* Rules (collapsible) */
+    .rules-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .rules-heading {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .rules-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-lg);
+      color: var(--ink-main);
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .rules-card.is-open .rules-toggle {
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-bottom: 1px solid var(--border-soft);
+      background: #fcf6e6;
+    }
+
+    .rules-toggle:hover {
+      background: var(--bg-soft);
+    }
+
+    .rules-toggle:focus-visible {
+      outline: 3px solid var(--accent-amber);
+      outline-offset: -3px;
+    }
+
+    .rules-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .rules-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1em;
+      font-size: 0.8em;
+      color: #8c4d08;
+      flex-shrink: 0;
+    }
+
+    .rules-state {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #7c4a12;
+      flex-shrink: 0;
+    }
+
+    .rules-card.is-open .rules-state {
+      background: var(--accent-amber-soft);
+      border-color: #e6b873;
+    }
+
+    .rules-body {
+      padding: 10px 14px 12px;
+    }
+
+    .rules-body[hidden] {
+      display: none;
+    }
+
     .rules-list {
       margin: 0;
       padding-left: 1.2em;
@@ -991,7 +1134,8 @@
       .status-banner,
       .board-shell,
       .piece-wrap,
-      .pip {
+      .pip,
+      .rules-toggle {
         transition: none;
       }
     }
@@ -1019,7 +1163,15 @@
       </section>
 
       <aside class="side-column">
-        <section class="card" aria-label="CPUのつよさ">
+        <header class="header card">
+          <div class="title-wrap">
+            <h1>はさみ将棋</h1>
+            <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
+          </div>
+          <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
+        </header>
+
+        <section class="card level-card" aria-label="CPUのつよさ">
           <h2 class="section-title">
             <span>CPUの つよさ</span>
             <span class="level-desc" id="levelDesc">バランスよく かんがえます</span>
@@ -1032,24 +1184,6 @@
             <button type="button" class="level-btn" data-level="5">5<span class="sub">さいきょう</span></button>
           </div>
         </section>
-
-        <section class="card" aria-label="あそびかた">
-          <h2 class="section-title">あそびかた（ルール）</h2>
-          <ul class="rules-list">
-            <li><strong>動かし方：</strong> 自分のこま（歩）を タテ・ヨコに 何マスでも まっすぐ 動かせます（とびこえ・ななめは ダメ）。</li>
-            <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（動かすのは タテ・ヨコだけですが、<strong>取るのは タテ・ヨコ・ななめ</strong> どれでもOK！ 複数方向 同時もOK。自分から あいだに入っても 取られません）。</li>
-            <li><strong>とり方② すみ・はしの囲み取り：</strong> ばんの はしや すみに ついている 相手のこまを、自分のこまと かべで かこんで 動けなくすると 取れます（すみは 両どなりを ふさげば 取れます）。</li>
-            <li><strong>勝ちのルール：</strong> 先に <strong>5まい</strong> 取ったら 勝ち！ また、<strong>3まい差</strong>を つけたあと、相手が つぎの1手で 2まい差以内に もどせなければ 勝ちです。</li>
-          </ul>
-        </section>
-
-        <header class="header card">
-          <div class="title-wrap">
-            <h1>はさみ将棋</h1>
-            <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
-          </div>
-          <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
-        </header>
 
         <div class="scoreboard">
           <div class="score-card player" id="playerCard">
@@ -1083,6 +1217,32 @@
         <div class="status-banner turn-player" id="statusBanner" role="status" aria-live="polite">
           あなたの ばんです。動かす「歩」を えらんでね。
         </div>
+
+        <section class="card rules-card" aria-label="あそびかた">
+          <h2 class="rules-heading">
+            <button
+              type="button"
+              class="rules-toggle"
+              id="rulesToggleBtn"
+              aria-expanded="false"
+              aria-controls="rulesBody"
+            >
+              <span class="rules-title-group">
+                <span class="rules-arrow" id="rulesArrow" aria-hidden="true">▶</span>
+                <span>あそびかた（ルール）</span>
+              </span>
+              <span class="rules-state" id="rulesState">ひらく</span>
+            </button>
+          </h2>
+          <div class="rules-body" id="rulesBody" hidden>
+            <ul class="rules-list">
+              <li><strong>動かし方：</strong> 自分のこま（歩）を タテ・ヨコに 何マスでも まっすぐ 動かせます（とびこえ・ななめは ダメ）。</li>
+              <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（動かすのは タテ・ヨコだけですが、<strong>取るのは タテ・ヨコ・ななめ</strong> どれでもOK！ 複数方向 同時もOK。自分から あいだに入っても 取られません）。</li>
+              <li><strong>とり方② すみ・はしの囲み取り：</strong> ばんの はしや すみに ついている 相手のこまを、自分のこまと かべで かこんで 動けなくすると 取れます（すみは 両どなりを ふさげば 取れます）。</li>
+              <li><strong>勝ちのルール：</strong> 先に <strong>5まい</strong> 取ったら 勝ち！ また、<strong>3まい差</strong>を つけたあと、相手が つぎの1手で 2まい差以内に もどせなければ 勝ちです。</li>
+            </ul>
+          </div>
+        </section>
       </aside>
     </main>
   </div>
@@ -1175,6 +1335,11 @@
       const overlayReason = document.getElementById("overlayReason");
       const playAgainBtn = document.getElementById("playAgainBtn");
       const closeOverlayBtn = document.getElementById("closeOverlayBtn");
+      const rulesToggleBtn = document.getElementById("rulesToggleBtn");
+      const rulesBody = document.getElementById("rulesBody");
+      const rulesArrow = document.getElementById("rulesArrow");
+      const rulesState = document.getElementById("rulesState");
+      const rulesCard = rulesToggleBtn ? rulesToggleBtn.closest(".rules-card") : null;
 
       // Pre-allocated scratch buffers for fast AI surround detection
       const bfsVisited = new Uint8Array(CELLS);
@@ -2462,6 +2627,17 @@
       closeOverlayBtn.addEventListener("click", () => {
         resultOverlay.classList.remove("visible");
       });
+      if (rulesToggleBtn && rulesBody) {
+        rulesToggleBtn.addEventListener("click", () => {
+          const isOpen = rulesToggleBtn.getAttribute("aria-expanded") === "true";
+          const nextOpen = !isOpen;
+          rulesToggleBtn.setAttribute("aria-expanded", String(nextOpen));
+          rulesBody.hidden = !nextOpen;
+          if (rulesArrow) rulesArrow.textContent = nextOpen ? "▼" : "▶";
+          if (rulesState) rulesState.textContent = nextOpen ? "とじる" : "ひらく";
+          if (rulesCard) rulesCard.classList.toggle("is-open", nextOpen);
+        });
+      }
       window.addEventListener("resize", repositionActiveAnim);
 
       // Initialize
