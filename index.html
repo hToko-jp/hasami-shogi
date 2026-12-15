@@ -920,6 +920,17 @@
       color: var(--cpu-ink);
     }
 
+    .overlay-progress {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--accent-green);
+      font-weight: 900;
+    }
+
+    .overlay-progress[hidden] {
+      display: none;
+    }
+
     .overlay-reason {
       margin: 0 0 16px;
       font-size: 0.95rem;
@@ -946,6 +957,10 @@
 
     .btn-primary:hover {
       background: #247855;
+    }
+
+    .overlay-actions button[hidden] {
+      display: none;
     }
 
     .btn-secondary {
@@ -984,7 +999,8 @@
     }
 
     .level-btn {
-      padding: 8px 4px;
+      position: relative;
+      padding: 8px 2px;
       border-radius: 10px;
       border: 2px solid var(--border-soft);
       background: #fff;
@@ -999,9 +1015,56 @@
     }
 
     .level-btn span.sub {
-      font-size: 0.68rem;
+      font-size: clamp(0.56rem, 2.6vw, 0.68rem);
       font-weight: 700;
       color: var(--ink-muted);
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .level-btn .lock-mark {
+      display: none;
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 0.62rem;
+      line-height: 1;
+    }
+
+    .level-btn.locked {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
+    }
+
+    .level-btn.locked .lock-mark {
+      display: block;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .progress-hint {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .btn-reset-progress {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-decoration: underline;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .level-btn.active {
@@ -1153,7 +1216,9 @@
             <div class="overlay-card">
               <h2 class="overlay-title" id="overlayTitle">あなたの 勝ち！</h2>
               <p class="overlay-reason" id="overlayReason"></p>
+              <p class="overlay-progress" id="overlayProgress" hidden></p>
               <div class="overlay-actions">
+                <button type="button" class="btn-primary" id="nextLevelBtn" hidden>つぎの先生へ</button>
                 <button type="button" class="btn-primary" id="playAgainBtn">もういちど あそぶ</button>
                 <button type="button" class="btn-secondary" id="closeOverlayBtn">ばんめんを 見る</button>
               </div>
@@ -1166,7 +1231,7 @@
         <header class="header card">
           <div class="title-wrap">
             <h1>はさみ将棋</h1>
-            <span class="level-badge" id="levelBadge">レベル 3（ふつう）</span>
+            <span class="level-badge" id="levelBadge">レベル 1 たち先生</span>
           </div>
           <button type="button" class="btn-restart" id="restartBtn">最初からやり直す</button>
         </header>
@@ -1174,14 +1239,18 @@
         <section class="card level-card" aria-label="CPUのつよさ">
           <h2 class="section-title">
             <span>CPUの つよさ</span>
-            <span class="level-desc" id="levelDesc">バランスよく かんがえます</span>
+            <span class="level-desc" id="levelDesc">ランダムが多めです</span>
           </h2>
           <div class="level-buttons" id="levelButtons">
-            <button type="button" class="level-btn" data-level="1">1<span class="sub">やさしい</span></button>
-            <button type="button" class="level-btn" data-level="2">2<span class="sub">すこし</span></button>
-            <button type="button" class="level-btn active" data-level="3">3<span class="sub">ふつう</span></button>
-            <button type="button" class="level-btn" data-level="4">4<span class="sub">つよい</span></button>
-            <button type="button" class="level-btn" data-level="5">5<span class="sub">さいきょう</span></button>
+            <button type="button" class="level-btn active" data-level="1">1<span class="sub">たち先生</span><span class="lock-mark" aria-hidden="true">🔒</span></button>
+            <button type="button" class="level-btn locked" data-level="2" disabled>2<span class="sub">みさき先生</span><span class="lock-mark" aria-hidden="true">🔒</span></button>
+            <button type="button" class="level-btn locked" data-level="3" disabled>3<span class="sub">えりこ先生</span><span class="lock-mark" aria-hidden="true">🔒</span></button>
+            <button type="button" class="level-btn locked" data-level="4" disabled>4<span class="sub">ところ先生</span><span class="lock-mark" aria-hidden="true">🔒</span></button>
+            <button type="button" class="level-btn locked" data-level="5" disabled>5<span class="sub">アディル先生</span><span class="lock-mark" aria-hidden="true">🔒</span></button>
+          </div>
+          <div class="progress-row">
+            <span class="progress-hint" id="progressHint">勝つと つぎの先生が ひらくよ</span>
+            <button type="button" class="btn-reset-progress" id="resetProgressBtn">すすみぐあいを最初に戻す</button>
           </div>
         </section>
 
@@ -1239,6 +1308,7 @@
               <li><strong>動かし方：</strong> 自分のこま（歩）を タテ・ヨコに 何マスでも まっすぐ 動かせます（とびこえ・ななめは ダメ）。</li>
               <li><strong>とり方① はさみ取り：</strong> 動かしたこまと もう1まいの 自分のこまで、相手のこま（と）を すき間なく はさむと 取れます（動かすのは タテ・ヨコだけですが、<strong>取るのは タテ・ヨコ・ななめ</strong> どれでもOK！ 複数方向 同時もOK。自分から あいだに入っても 取られません）。</li>
               <li><strong>とり方② すみ・はしの囲み取り：</strong> ばんの はしや すみに ついている 相手のこまを、自分のこまと かべで かこんで 動けなくすると 取れます（すみは 両どなりを ふさげば 取れます）。</li>
+              <li><strong>レベルの進み方：</strong> レベル1（たち先生）から スタート！ 勝つと つぎの先生が ひらきます。レベル5（アディル先生）に 勝ったら ぜんぶ クリアです。</li>
               <li><strong>勝ちのルール：</strong> 先に <strong>5まい</strong> 取ったら 勝ち！ また、<strong>3まい差</strong>を つけたあと、相手が つぎの1手で 2まい差以内に もどせなければ 勝ちです。</li>
             </ul>
           </div>
@@ -1278,12 +1348,14 @@
       ];
 
       const LEVEL_INFO = {
-        1: { name: "やさしい", desc: "ランダムが多めです" },
-        2: { name: "すこしつよい", desc: "取れるこまを ねらいます" },
-        3: { name: "ふつう", desc: "バランスよく かんがえます" },
-        4: { name: "つよい", desc: "先を読んで しっかり指します" },
-        5: { name: "さいきょう", desc: "深く先読みして 本気です" }
+        1: { name: "たち先生", desc: "ランダムが多めです" },
+        2: { name: "みさき先生", desc: "取れるこまを ねらいます" },
+        3: { name: "えりこ先生", desc: "バランスよく かんがえます" },
+        4: { name: "ところ先生", desc: "先を読んで しっかり指します" },
+        5: { name: "アディル先生", desc: "深く先読みして 本気です" }
       };
+
+      const PROGRESS_STORAGE_KEY = "hasami-shogi-progress-v1";
 
       const WIN_SCORE = 1000000;
       const SLIDE_DURATION_MS = 400;
@@ -1304,7 +1376,11 @@
       let gameOver = false;
       let winner = 0;
       let winReason = "";
-      let aiLevel = 3;
+      let aiLevel = 1;
+      let unlockedLevel = 1; // highest level the player may choose
+      let clearedAll = false;
+      let newlyUnlockedLevel = 0; // set when this game's win opens a new level
+      let resultProgressHandled = false;
       let cpuTimerId = null;
       let animTimerId = null;
       let animRafId = null;
@@ -1334,6 +1410,10 @@
       const overlayTitle = document.getElementById("overlayTitle");
       const overlayReason = document.getElementById("overlayReason");
       const playAgainBtn = document.getElementById("playAgainBtn");
+      const nextLevelBtn = document.getElementById("nextLevelBtn");
+      const overlayProgress = document.getElementById("overlayProgress");
+      const progressHint = document.getElementById("progressHint");
+      const resetProgressBtn = document.getElementById("resetProgressBtn");
       const closeOverlayBtn = document.getElementById("closeOverlayBtn");
       const rulesToggleBtn = document.getElementById("rulesToggleBtn");
       const rulesBody = document.getElementById("rulesBody");
@@ -1422,6 +1502,79 @@
         return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       }
 
+      function loadProgress() {
+        unlockedLevel = 1;
+        clearedAll = false;
+        try {
+          const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          const lv = Number(data && data.unlocked);
+          if (Number.isInteger(lv) && lv >= 1 && lv <= 5) {
+            unlockedLevel = lv;
+          }
+          clearedAll = Boolean(data && data.cleared);
+          if (clearedAll) unlockedLevel = 5;
+        } catch (e) {
+          // Storage unavailable (private mode etc.): play without saving.
+        }
+      }
+
+      function saveProgress() {
+        try {
+          window.localStorage.setItem(
+            PROGRESS_STORAGE_KEY,
+            JSON.stringify({ unlocked: unlockedLevel, cleared: clearedAll })
+          );
+        } catch (e) {
+          // Ignore: progress simply will not persist.
+        }
+      }
+
+      function renderProgressUI() {
+        const btns = levelButtonsEl.querySelectorAll(".level-btn");
+        btns.forEach((btn) => {
+          const lv = Number(btn.dataset.level);
+          const locked = lv > unlockedLevel;
+          btn.classList.toggle("active", lv === aiLevel);
+          btn.classList.toggle("locked", locked);
+          btn.disabled = locked;
+          btn.setAttribute(
+            "aria-label",
+            locked
+              ? `レベル ${lv} ${LEVEL_INFO[lv].name}（まだ ひらいていない）`
+              : `レベル ${lv} ${LEVEL_INFO[lv].name}`
+          );
+        });
+        if (progressHint) {
+          progressHint.textContent = clearedAll
+            ? "ぜんぶ クリア！ すごい！"
+            : `勝つと つぎの先生が ひらくよ（いま レベル ${unlockedLevel} まで）`;
+        }
+      }
+
+      // Apply unlock progress once, when a game ends. Only a player win opens
+      // the next level; losing or drawing never does.
+      function handleResultProgress() {
+        if (resultProgressHandled) return;
+        resultProgressHandled = true;
+        newlyUnlockedLevel = 0;
+        if (winner !== PLAYER) return;
+        if (aiLevel >= 5) {
+          if (!clearedAll) {
+            clearedAll = true;
+            unlockedLevel = 5;
+            saveProgress();
+          }
+          return;
+        }
+        if (aiLevel >= unlockedLevel) {
+          unlockedLevel = aiLevel + 1;
+          newlyUnlockedLevel = unlockedLevel;
+          saveProgress();
+        }
+      }
+
       function initGame() {
         cancelAsyncActions();
 
@@ -1443,6 +1596,8 @@
         gameOver = false;
         winner = 0;
         winReason = "";
+        newlyUnlockedLevel = 0;
+        resultProgressHandled = false;
         resultOverlay.classList.remove("visible");
 
         render();
@@ -1911,6 +2066,8 @@
           gameOver = true;
           winner = result.winner;
           winReason = result.reason;
+          handleResultProgress();
+          renderProgressUI();
           render();
           if (took > 0 && !prefersReducedMotion()) {
             overlayTimerId = setTimeout(() => {
@@ -2596,20 +2753,35 @@
         overlayTitle.textContent = winner === PLAYER ? "あなたの 勝ち！" : "CPUの 勝ち！";
         overlayTitle.className = "overlay-title " + (winner === PLAYER ? "win" : "lose");
         overlayReason.textContent = winReason;
+
+        let progressText = "";
+        if (winner === PLAYER && aiLevel >= 5 && clearedAll) {
+          progressText = "ぜんぶ クリア！ すごい！";
+        } else if (newlyUnlockedLevel > 0) {
+          progressText = `つぎのレベルが ひらいたよ！ レベル ${newlyUnlockedLevel} ${LEVEL_INFO[newlyUnlockedLevel].name}`;
+        }
+        overlayProgress.textContent = progressText;
+        overlayProgress.hidden = !progressText;
+
+        const nextLv = aiLevel + 1;
+        const canGoNext = winner === PLAYER && nextLv <= 5 && nextLv <= unlockedLevel;
+        nextLevelBtn.hidden = !canGoNext;
+        if (canGoNext) {
+          nextLevelBtn.textContent = `つぎの先生へ（レベル ${nextLv} ${LEVEL_INFO[nextLv].name}）`;
+        }
+
         resultOverlay.classList.add("visible");
       }
 
       function setLevel(lv) {
+        if (!LEVEL_INFO[lv] || lv > unlockedLevel) return false;
         clearCaptureFx();
         aiLevel = lv;
         const info = LEVEL_INFO[lv];
-        levelBadge.textContent = `レベル ${lv}（${info.name}）`;
+        levelBadge.textContent = `レベル ${lv} ${info.name}`;
         levelDesc.textContent = info.desc;
-
-        const btns = levelButtonsEl.querySelectorAll(".level-btn");
-        btns.forEach((btn) => {
-          btn.classList.toggle("active", Number(btn.dataset.level) === lv);
-        });
+        renderProgressUI();
+        return true;
       }
 
       // Event Listeners
@@ -2617,13 +2789,26 @@
         const btn = e.target.closest(".level-btn");
         if (!btn) return;
         const lv = Number(btn.dataset.level);
-        if (lv >= 1 && lv <= 5) {
+        if (lv >= 1 && lv <= unlockedLevel) {
           setLevel(lv);
         }
       });
 
       restartBtn.addEventListener("click", initGame);
       playAgainBtn.addEventListener("click", initGame);
+      nextLevelBtn.addEventListener("click", () => {
+        if (setLevel(aiLevel + 1)) {
+          initGame();
+        }
+      });
+      resetProgressBtn.addEventListener("click", () => {
+        if (!window.confirm("すすみぐあいを 最初（レベル1）に戻しますか？")) return;
+        unlockedLevel = 1;
+        clearedAll = false;
+        saveProgress();
+        setLevel(1);
+        initGame();
+      });
       closeOverlayBtn.addEventListener("click", () => {
         resultOverlay.classList.remove("visible");
       });
@@ -2640,8 +2825,10 @@
       }
       window.addEventListener("resize", repositionActiveAnim);
 
-      // Initialize
-      setLevel(3);
+      // Initialize: fresh players start at level 1; returning players resume
+      // at the furthest level they have unlocked.
+      loadProgress();
+      setLevel(unlockedLevel);
       initGame();
     })();
   </script>
